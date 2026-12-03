@@ -3,3 +3,7 @@
 *.WAV
 *.mp3
 *.MP3
+
+# Specific manifest files
+data/processed/folds_manifest.csv
+data/processed/preprocessing_manifest.csv
