@@ -124,7 +124,7 @@ def validate_preprocessing(sample_audio_checks: int = 200) -> None:
       prep_df["duration_sec"] - 10.0
   ).abs().max() < 1e-6, "Unexpected segment duration"
   assert (
-      prep_df["target_lufs"] - (-14.0)
+      prep_df["target_lufs"] - (-23)
   ).abs().max() < 1e-6, "Unexpected target_lufs"
 
   sample_n = min(sample_audio_checks, len(prep_df))
