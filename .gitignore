@@ -7,3 +7,7 @@
 # Specific manifest files
 data/processed/folds_manifest.csv
 data/processed/preprocessing_manifest.csv
+
+# Feature extraction outputs (.parquet)
+data/processed/features/
+*.parquet
