@@ -12,22 +12,22 @@ Output:
     data/processed/features/features_stereo_freq.parquet
 
 Frequency design:
-    - FFT is calculated independently for Left and Right channels.
-    - Dominant peaks are extracted independently for both channels.
-    - The difference between dominant channel peaks is retained as a
+- FFT is calculated independently for Left and Right channels.
+- Dominant peaks are extracted independently for both channels.
+- The difference between dominant channel peaks is retained as a
       binaural-frequency-difference candidate (not proof of a binaural beat).
-    - Band power is calculated per channel in broad audio-spectrum bands.
+- Band power is calculated per channel in broad audio-spectrum bands.
 
 The PDF requires FFT, Peaks, and Band Power, but does not prescribe exact
 peak counts or band boundaries. Those implementation choices are documented
 below and should be confirmed with the project supervisor/team.
 
 SPEED-UP VERSION:
-    - Files are processed in parallel on several CPU cores.
-    - Results are saved every BATCH_SIZE files (checkpoints), so if the
+- Files are processed in parallel on several CPU cores.
+- Results are saved every BATCH_SIZE files (checkpoints), so if the
       run is stopped you can start it again and it continues from where
       it stopped instead of starting from zero.
-    - The feature math is exactly the same as the original version.
+- The feature math is exactly the same as the original version.
 """
 
 import os
@@ -67,6 +67,7 @@ FREQUENCY_BANDS = {
 }
 
 REQUIRED_COLUMNS = ["segment_path", "fold", "group_id", "label"]
+OUTPUT_ID_COLUMNS = ["segment_path", "source_file_path", "fold", "group_id", "label"]
 
 # ---------------------------------------------------------------------
 # Speed settings
@@ -355,6 +356,7 @@ def process_one_file(task: tuple) -> dict:
 
     result = {
         "segment_path": row["segment_path"],
+        "source_file_path": row.get("source_file_path", pd.NA),
         "fold": row["fold"],
         "group_id": row["group_id"],
         "label": row["label"],
@@ -414,8 +416,17 @@ def run_stereo_freq_extraction() -> pd.DataFrame:
     if manifest["segment_path"].duplicated().any():
         raise ValueError("Manifest contains duplicate segment_path values")
 
+    # Keep source_file_path if present in manifest so merged tables stay aligned.
+    if "source_file_path" not in manifest.columns:
+        for alt in ("source_path", "original_file", "file_path", "audio_path"):
+            if alt in manifest.columns:
+                manifest = manifest.rename(columns={alt: "source_file_path"})
+                break
+    if "source_file_path" not in manifest.columns:
+        manifest["source_file_path"] = pd.NA
+
     total = len(manifest)
-    records = manifest[REQUIRED_COLUMNS].to_dict("records")
+    records = manifest[OUTPUT_ID_COLUMNS].to_dict("records")
     tasks = [(str(project_root), record) for record in records]
 
     print("=== Stage 3: Stereo + Frequency Feature Extraction ===")
@@ -492,7 +503,7 @@ def run_stereo_freq_extraction() -> pd.DataFrame:
 
     print("\n[DONE] Stereo + Frequency extraction finished.")
     print(f"Rows saved     : {len(features_df):,}")
-    print(f"Feature columns: {len(features_df.columns) - len(REQUIRED_COLUMNS)}")
+    print(f"Feature columns: {len(features_df.columns) - len(OUTPUT_ID_COLUMNS)}")
     print(f"Output         : {output_path}")
     print(f"Total time     : {format_time(time.time() - start_time)}")
 
