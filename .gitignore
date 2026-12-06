@@ -11,3 +11,16 @@ data/processed/preprocessing_manifest.csv
 # Feature extraction outputs (.parquet)
 data/processed/features/
 *.parquet
+
+# Stage 5 outputs & saved models/scalers
+outputs/stage_05/
+models/
+*.joblib
+*.pkl
+*.h5
+*.keras
+*.pt
+
+# Python cache
+__pycache__/
+*.pyc
