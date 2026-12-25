@@ -1,0 +1,1321 @@
+{
+    "phase": "phase_2_importance",
+    "owner": "person_a",
+    "function": "run_phase2_importance_person_a",
+    "n_splits": 5,
+    "random_seed": 42,
+    "positive_label": "DD",
+    "decision_threshold": 0.5,
+    "feature_prefixes": [
+        "st_",
+        "fr_",
+        "tf_",
+        "md_"
+    ],
+    "schema_keys_reference": [
+        "segment_path",
+        "fold",
+        "group_id",
+        "source_file_path",
+        "model_name",
+        "y_pred",
+        "y_prob",
+        "y_true"
+    ],
+    "n_features": 141,
+    "shap_method": "shap_tree_explainer",
+    "xgboost_base_params": {
+        "n_estimators": 500,
+        "max_depth": 6,
+        "learning_rate": 0.05,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "tree_method": "hist",
+        "eval_metric": "logloss",
+        "random_state": 42,
+        "n_jobs": -1
+    },
+    "source_features_file": "data\\processed\\features\\features_merged.parquet",
+    "redundancy_by_fold": {
+        "fold_0": {
+            "corr_threshold": 0.9,
+            "high_corr_pair_count": 173,
+            "top_high_corr_pairs": [
+                {
+                    "feature_a": "fr_right_band_power_brilliance_6000_20000hz",
+                    "feature_b": "fr_left_band_power_brilliance_6000_20000hz",
+                    "abs_spearman_corr": 0.996515
+                },
+                {
+                    "feature_a": "fr_right_band_power_presence_4000_6000hz",
+                    "feature_b": "fr_left_band_power_presence_4000_6000hz",
+                    "abs_spearman_corr": 0.996136
+                },
+                {
+                    "feature_a": "fr_right_band_power_high_mid_2000_4000hz",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.993574
+                },
+                {
+                    "feature_a": "st_inter_channel_difference_mean_abs",
+                    "feature_b": "st_inter_channel_difference_rms",
+                    "abs_spearman_corr": 0.992285
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.992133
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "tf_morlet_mid_3000hz_mean",
+                    "abs_spearman_corr": 0.991884
+                },
+                {
+                    "feature_a": "fr_right_band_power_sub_bass_20_60hz",
+                    "feature_b": "fr_left_band_power_sub_bass_20_60hz",
+                    "abs_spearman_corr": 0.991877
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_mean",
+                    "feature_b": "tf_stft_centroid_mid_mean",
+                    "abs_spearman_corr": 0.988364
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_iqr",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.987836
+                },
+                {
+                    "feature_a": "tf_morlet_energy_side_median",
+                    "feature_b": "tf_morlet_energy_side_mean",
+                    "abs_spearman_corr": 0.986384
+                },
+                {
+                    "feature_a": "tf_morlet_mid_1000hz_iqr",
+                    "feature_b": "tf_morlet_mid_1000hz_mean",
+                    "abs_spearman_corr": 0.985361
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_mean",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.985214
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_median",
+                    "feature_b": "tf_morlet_side_350hz_mean",
+                    "abs_spearman_corr": 0.983593
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_mean",
+                    "feature_b": "fr_right_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.983159
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_median",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.983085
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_median",
+                    "feature_b": "tf_stft_centroid_mid_median",
+                    "abs_spearman_corr": 0.983031
+                },
+                {
+                    "feature_a": "tf_morlet_side_8hz_median",
+                    "feature_b": "tf_morlet_side_8hz_mean",
+                    "abs_spearman_corr": 0.981081
+                },
+                {
+                    "feature_a": "tf_morlet_side_16hz_median",
+                    "feature_b": "tf_morlet_side_16hz_mean",
+                    "abs_spearman_corr": 0.980439
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.979212
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "fr_right_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.978768
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_iqr",
+                    "feature_b": "tf_morlet_side_350hz_mean",
+                    "abs_spearman_corr": 0.978725
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_median",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.977634
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_std",
+                    "feature_b": "tf_stft_centroid_mid_std",
+                    "abs_spearman_corr": 0.976672
+                },
+                {
+                    "feature_a": "tf_stft_bandwidth_side_median",
+                    "feature_b": "tf_stft_bandwidth_side_mean",
+                    "abs_spearman_corr": 0.976556
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_iqr",
+                    "feature_b": "tf_morlet_side_120hz_mean",
+                    "abs_spearman_corr": 0.976258
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_median",
+                    "feature_b": "tf_morlet_side_120hz_mean",
+                    "abs_spearman_corr": 0.975292
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_iqr",
+                    "feature_b": "tf_morlet_side_1000hz_std",
+                    "abs_spearman_corr": 0.975184
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_std",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.975045
+                },
+                {
+                    "feature_a": "tf_morlet_mid_350hz_median",
+                    "feature_b": "tf_morlet_mid_350hz_mean",
+                    "abs_spearman_corr": 0.974795
+                },
+                {
+                    "feature_a": "tf_morlet_mid_1000hz_median",
+                    "feature_b": "tf_morlet_mid_1000hz_mean",
+                    "abs_spearman_corr": 0.974511
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_iqr",
+                    "feature_b": "tf_morlet_side_350hz_std",
+                    "abs_spearman_corr": 0.974129
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_median",
+                    "feature_b": "tf_morlet_mid_3000hz_mean",
+                    "abs_spearman_corr": 0.974071
+                },
+                {
+                    "feature_a": "fr_right_band_power_low_mid_250_500hz",
+                    "feature_b": "fr_left_band_power_low_mid_250_500hz",
+                    "abs_spearman_corr": 0.972565
+                },
+                {
+                    "feature_a": "tf_morlet_side_16hz_iqr",
+                    "feature_b": "tf_morlet_side_16hz_mean",
+                    "abs_spearman_corr": 0.97238
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_median",
+                    "abs_spearman_corr": 0.971869
+                },
+                {
+                    "feature_a": "tf_morlet_mid_8hz_median",
+                    "feature_b": "tf_morlet_mid_8hz_mean",
+                    "abs_spearman_corr": 0.970866
+                },
+                {
+                    "feature_a": "tf_morlet_side_8hz_iqr",
+                    "feature_b": "tf_morlet_side_8hz_mean",
+                    "abs_spearman_corr": 0.970288
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_std",
+                    "abs_spearman_corr": 0.96895
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "tf_morlet_mid_3000hz_median",
+                    "abs_spearman_corr": 0.968938
+                },
+                {
+                    "feature_a": "tf_morlet_side_40hz_iqr",
+                    "feature_b": "tf_morlet_side_40hz_mean",
+                    "abs_spearman_corr": 0.968934
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_std",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.968687
+                },
+                {
+                    "feature_a": "fr_right_band_power_mid_500_2000hz",
+                    "feature_b": "fr_left_band_power_mid_500_2000hz",
+                    "abs_spearman_corr": 0.96844
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_iqr",
+                    "feature_b": "tf_morlet_side_120hz_std",
+                    "abs_spearman_corr": 0.967292
+                },
+                {
+                    "feature_a": "tf_morlet_side_40hz_median",
+                    "feature_b": "tf_morlet_side_40hz_mean",
+                    "abs_spearman_corr": 0.966602
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_std",
+                    "feature_b": "fr_right_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.965039
+                },
+                {
+                    "feature_a": "md_env_slope_abs_mono_iqr",
+                    "feature_b": "md_env_slope_abs_mono_mean",
+                    "abs_spearman_corr": 0.96344
+                },
+                {
+                    "feature_a": "tf_morlet_mid_16hz_median",
+                    "feature_b": "tf_morlet_mid_16hz_mean",
+                    "abs_spearman_corr": 0.963085
+                },
+                {
+                    "feature_a": "tf_morlet_energy_side_iqr",
+                    "feature_b": "tf_morlet_energy_side_std",
+                    "abs_spearman_corr": 0.962985
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_std",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.962849
+                },
+                {
+                    "feature_a": "fr_right_peak_1_power",
+                    "feature_b": "fr_left_peak_1_power",
+                    "abs_spearman_corr": 0.962468
+                }
+            ]
+        },
+        "fold_1": {
+            "corr_threshold": 0.9,
+            "high_corr_pair_count": 168,
+            "top_high_corr_pairs": [
+                {
+                    "feature_a": "fr_right_band_power_brilliance_6000_20000hz",
+                    "feature_b": "fr_left_band_power_brilliance_6000_20000hz",
+                    "abs_spearman_corr": 0.996562
+                },
+                {
+                    "feature_a": "fr_right_band_power_presence_4000_6000hz",
+                    "feature_b": "fr_left_band_power_presence_4000_6000hz",
+                    "abs_spearman_corr": 0.996386
+                },
+                {
+                    "feature_a": "st_inter_channel_difference_mean_abs",
+                    "feature_b": "st_inter_channel_difference_rms",
+                    "abs_spearman_corr": 0.992868
+                },
+                {
+                    "feature_a": "fr_right_band_power_high_mid_2000_4000hz",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.992695
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.992344
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "tf_morlet_mid_3000hz_mean",
+                    "abs_spearman_corr": 0.991657
+                },
+                {
+                    "feature_a": "fr_right_band_power_sub_bass_20_60hz",
+                    "feature_b": "fr_left_band_power_sub_bass_20_60hz",
+                    "abs_spearman_corr": 0.99031
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_mean",
+                    "feature_b": "tf_stft_centroid_mid_mean",
+                    "abs_spearman_corr": 0.98882
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_iqr",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.988532
+                },
+                {
+                    "feature_a": "tf_morlet_energy_side_median",
+                    "feature_b": "tf_morlet_energy_side_mean",
+                    "abs_spearman_corr": 0.98821
+                },
+                {
+                    "feature_a": "tf_morlet_mid_1000hz_iqr",
+                    "feature_b": "tf_morlet_mid_1000hz_mean",
+                    "abs_spearman_corr": 0.985694
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_median",
+                    "feature_b": "tf_morlet_side_350hz_mean",
+                    "abs_spearman_corr": 0.985669
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_mean",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.985063
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_median",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.984252
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_median",
+                    "feature_b": "tf_stft_centroid_mid_median",
+                    "abs_spearman_corr": 0.983753
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_mean",
+                    "feature_b": "fr_right_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.982846
+                },
+                {
+                    "feature_a": "tf_morlet_side_8hz_median",
+                    "feature_b": "tf_morlet_side_8hz_mean",
+                    "abs_spearman_corr": 0.981424
+                },
+                {
+                    "feature_a": "tf_morlet_side_16hz_median",
+                    "feature_b": "tf_morlet_side_16hz_mean",
+                    "abs_spearman_corr": 0.980479
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_iqr",
+                    "feature_b": "tf_morlet_side_350hz_mean",
+                    "abs_spearman_corr": 0.979544
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_median",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.979062
+                },
+                {
+                    "feature_a": "tf_stft_bandwidth_side_median",
+                    "feature_b": "tf_stft_bandwidth_side_mean",
+                    "abs_spearman_corr": 0.979008
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "fr_right_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.978483
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.978234
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_median",
+                    "feature_b": "tf_morlet_side_120hz_mean",
+                    "abs_spearman_corr": 0.977715
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_iqr",
+                    "feature_b": "tf_morlet_side_120hz_mean",
+                    "abs_spearman_corr": 0.977518
+                },
+                {
+                    "feature_a": "tf_morlet_mid_350hz_median",
+                    "feature_b": "tf_morlet_mid_350hz_mean",
+                    "abs_spearman_corr": 0.976978
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_std",
+                    "feature_b": "tf_stft_centroid_mid_std",
+                    "abs_spearman_corr": 0.976857
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_iqr",
+                    "feature_b": "tf_morlet_side_1000hz_std",
+                    "abs_spearman_corr": 0.976328
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_std",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.976091
+                },
+                {
+                    "feature_a": "tf_morlet_side_16hz_iqr",
+                    "feature_b": "tf_morlet_side_16hz_mean",
+                    "abs_spearman_corr": 0.97592
+                },
+                {
+                    "feature_a": "tf_morlet_mid_1000hz_median",
+                    "feature_b": "tf_morlet_mid_1000hz_mean",
+                    "abs_spearman_corr": 0.975894
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_iqr",
+                    "feature_b": "tf_morlet_side_350hz_std",
+                    "abs_spearman_corr": 0.975575
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_median",
+                    "feature_b": "tf_morlet_mid_3000hz_mean",
+                    "abs_spearman_corr": 0.975135
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_median",
+                    "abs_spearman_corr": 0.973524
+                },
+                {
+                    "feature_a": "fr_right_band_power_mid_500_2000hz",
+                    "feature_b": "fr_left_band_power_mid_500_2000hz",
+                    "abs_spearman_corr": 0.972293
+                },
+                {
+                    "feature_a": "fr_right_band_power_low_mid_250_500hz",
+                    "feature_b": "fr_left_band_power_low_mid_250_500hz",
+                    "abs_spearman_corr": 0.972266
+                },
+                {
+                    "feature_a": "tf_morlet_side_8hz_iqr",
+                    "feature_b": "tf_morlet_side_8hz_mean",
+                    "abs_spearman_corr": 0.972249
+                },
+                {
+                    "feature_a": "tf_morlet_mid_8hz_median",
+                    "feature_b": "tf_morlet_mid_8hz_mean",
+                    "abs_spearman_corr": 0.970819
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_std",
+                    "abs_spearman_corr": 0.970683
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_std",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.970532
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "tf_morlet_mid_3000hz_median",
+                    "abs_spearman_corr": 0.969937
+                },
+                {
+                    "feature_a": "tf_morlet_side_40hz_median",
+                    "feature_b": "tf_morlet_side_40hz_mean",
+                    "abs_spearman_corr": 0.968973
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_iqr",
+                    "feature_b": "tf_morlet_side_120hz_std",
+                    "abs_spearman_corr": 0.968476
+                },
+                {
+                    "feature_a": "tf_morlet_side_40hz_iqr",
+                    "feature_b": "tf_morlet_side_40hz_mean",
+                    "abs_spearman_corr": 0.967813
+                },
+                {
+                    "feature_a": "md_env_slope_abs_mono_iqr",
+                    "feature_b": "md_env_slope_abs_mono_mean",
+                    "abs_spearman_corr": 0.966888
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_std",
+                    "feature_b": "fr_right_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.965862
+                },
+                {
+                    "feature_a": "tf_morlet_energy_side_iqr",
+                    "feature_b": "tf_morlet_energy_side_std",
+                    "abs_spearman_corr": 0.965388
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_iqr",
+                    "feature_b": "tf_morlet_side_1000hz_median",
+                    "abs_spearman_corr": 0.965224
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_std",
+                    "feature_b": "tf_morlet_side_120hz_mean",
+                    "abs_spearman_corr": 0.964044
+                },
+                {
+                    "feature_a": "fr_right_peak_1_power",
+                    "feature_b": "fr_left_peak_1_power",
+                    "abs_spearman_corr": 0.964012
+                }
+            ]
+        },
+        "fold_2": {
+            "corr_threshold": 0.9,
+            "high_corr_pair_count": 168,
+            "top_high_corr_pairs": [
+                {
+                    "feature_a": "fr_right_band_power_brilliance_6000_20000hz",
+                    "feature_b": "fr_left_band_power_brilliance_6000_20000hz",
+                    "abs_spearman_corr": 0.996704
+                },
+                {
+                    "feature_a": "fr_right_band_power_presence_4000_6000hz",
+                    "feature_b": "fr_left_band_power_presence_4000_6000hz",
+                    "abs_spearman_corr": 0.996409
+                },
+                {
+                    "feature_a": "st_inter_channel_difference_mean_abs",
+                    "feature_b": "st_inter_channel_difference_rms",
+                    "abs_spearman_corr": 0.993137
+                },
+                {
+                    "feature_a": "fr_right_band_power_high_mid_2000_4000hz",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.99287
+                },
+                {
+                    "feature_a": "fr_right_band_power_sub_bass_20_60hz",
+                    "feature_b": "fr_left_band_power_sub_bass_20_60hz",
+                    "abs_spearman_corr": 0.992541
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.992366
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "tf_morlet_mid_3000hz_mean",
+                    "abs_spearman_corr": 0.991819
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_iqr",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.988353
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_mean",
+                    "feature_b": "tf_stft_centroid_mid_mean",
+                    "abs_spearman_corr": 0.988038
+                },
+                {
+                    "feature_a": "tf_morlet_energy_side_median",
+                    "feature_b": "tf_morlet_energy_side_mean",
+                    "abs_spearman_corr": 0.986446
+                },
+                {
+                    "feature_a": "tf_morlet_mid_1000hz_iqr",
+                    "feature_b": "tf_morlet_mid_1000hz_mean",
+                    "abs_spearman_corr": 0.985942
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_mean",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.985595
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_median",
+                    "feature_b": "tf_morlet_side_350hz_mean",
+                    "abs_spearman_corr": 0.98491
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_median",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.984824
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_median",
+                    "feature_b": "tf_stft_centroid_mid_median",
+                    "abs_spearman_corr": 0.984163
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_mean",
+                    "feature_b": "fr_right_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.98332
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_iqr",
+                    "feature_b": "tf_morlet_side_120hz_mean",
+                    "abs_spearman_corr": 0.983079
+                },
+                {
+                    "feature_a": "tf_morlet_side_8hz_median",
+                    "feature_b": "tf_morlet_side_8hz_mean",
+                    "abs_spearman_corr": 0.982564
+                },
+                {
+                    "feature_a": "tf_morlet_side_16hz_median",
+                    "feature_b": "tf_morlet_side_16hz_mean",
+                    "abs_spearman_corr": 0.980651
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_median",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.979746
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "fr_right_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.979191
+                },
+                {
+                    "feature_a": "tf_stft_bandwidth_side_median",
+                    "feature_b": "tf_stft_bandwidth_side_mean",
+                    "abs_spearman_corr": 0.979012
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.978968
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_iqr",
+                    "feature_b": "tf_morlet_side_350hz_mean",
+                    "abs_spearman_corr": 0.978799
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_std",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.97672
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_median",
+                    "feature_b": "tf_morlet_side_120hz_mean",
+                    "abs_spearman_corr": 0.976665
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_iqr",
+                    "feature_b": "tf_morlet_side_1000hz_std",
+                    "abs_spearman_corr": 0.976538
+                },
+                {
+                    "feature_a": "tf_morlet_mid_1000hz_median",
+                    "feature_b": "tf_morlet_mid_1000hz_mean",
+                    "abs_spearman_corr": 0.976326
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_std",
+                    "feature_b": "tf_stft_centroid_mid_std",
+                    "abs_spearman_corr": 0.976078
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_median",
+                    "feature_b": "tf_morlet_mid_3000hz_mean",
+                    "abs_spearman_corr": 0.975741
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_iqr",
+                    "feature_b": "tf_morlet_side_350hz_std",
+                    "abs_spearman_corr": 0.97556
+                },
+                {
+                    "feature_a": "tf_morlet_side_40hz_iqr",
+                    "feature_b": "tf_morlet_side_40hz_mean",
+                    "abs_spearman_corr": 0.975468
+                },
+                {
+                    "feature_a": "tf_morlet_mid_350hz_median",
+                    "feature_b": "tf_morlet_mid_350hz_mean",
+                    "abs_spearman_corr": 0.975211
+                },
+                {
+                    "feature_a": "tf_morlet_side_16hz_iqr",
+                    "feature_b": "tf_morlet_side_16hz_mean",
+                    "abs_spearman_corr": 0.974443
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_median",
+                    "abs_spearman_corr": 0.973463
+                },
+                {
+                    "feature_a": "fr_right_band_power_mid_500_2000hz",
+                    "feature_b": "fr_left_band_power_mid_500_2000hz",
+                    "abs_spearman_corr": 0.973154
+                },
+                {
+                    "feature_a": "fr_right_band_power_low_mid_250_500hz",
+                    "feature_b": "fr_left_band_power_low_mid_250_500hz",
+                    "abs_spearman_corr": 0.972343
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_std",
+                    "abs_spearman_corr": 0.972218
+                },
+                {
+                    "feature_a": "tf_morlet_side_8hz_iqr",
+                    "feature_b": "tf_morlet_side_8hz_mean",
+                    "abs_spearman_corr": 0.972083
+                },
+                {
+                    "feature_a": "tf_morlet_mid_8hz_median",
+                    "feature_b": "tf_morlet_mid_8hz_mean",
+                    "abs_spearman_corr": 0.971083
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_std",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.970134
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "tf_morlet_mid_3000hz_median",
+                    "abs_spearman_corr": 0.969928
+                },
+                {
+                    "feature_a": "tf_morlet_side_16hz_mean",
+                    "feature_b": "tf_morlet_side_8hz_mean",
+                    "abs_spearman_corr": 0.968565
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_std",
+                    "feature_b": "tf_morlet_side_120hz_mean",
+                    "abs_spearman_corr": 0.967886
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_iqr",
+                    "feature_b": "tf_morlet_side_120hz_std",
+                    "abs_spearman_corr": 0.967773
+                },
+                {
+                    "feature_a": "tf_morlet_side_40hz_median",
+                    "feature_b": "tf_morlet_side_40hz_mean",
+                    "abs_spearman_corr": 0.967644
+                },
+                {
+                    "feature_a": "fr_right_peak_1_power",
+                    "feature_b": "fr_left_peak_1_power",
+                    "abs_spearman_corr": 0.967432
+                },
+                {
+                    "feature_a": "md_env_slope_abs_mono_iqr",
+                    "feature_b": "md_env_slope_abs_mono_mean",
+                    "abs_spearman_corr": 0.967269
+                },
+                {
+                    "feature_a": "tf_morlet_side_16hz_median",
+                    "feature_b": "tf_morlet_side_8hz_median",
+                    "abs_spearman_corr": 0.966653
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_iqr",
+                    "feature_b": "tf_morlet_side_1000hz_median",
+                    "abs_spearman_corr": 0.96542
+                }
+            ]
+        },
+        "fold_3": {
+            "corr_threshold": 0.9,
+            "high_corr_pair_count": 167,
+            "top_high_corr_pairs": [
+                {
+                    "feature_a": "fr_right_band_power_brilliance_6000_20000hz",
+                    "feature_b": "fr_left_band_power_brilliance_6000_20000hz",
+                    "abs_spearman_corr": 0.996642
+                },
+                {
+                    "feature_a": "fr_right_band_power_presence_4000_6000hz",
+                    "feature_b": "fr_left_band_power_presence_4000_6000hz",
+                    "abs_spearman_corr": 0.996484
+                },
+                {
+                    "feature_a": "fr_right_band_power_high_mid_2000_4000hz",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.992983
+                },
+                {
+                    "feature_a": "st_inter_channel_difference_mean_abs",
+                    "feature_b": "st_inter_channel_difference_rms",
+                    "abs_spearman_corr": 0.992909
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.992544
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "tf_morlet_mid_3000hz_mean",
+                    "abs_spearman_corr": 0.991761
+                },
+                {
+                    "feature_a": "fr_right_band_power_sub_bass_20_60hz",
+                    "feature_b": "fr_left_band_power_sub_bass_20_60hz",
+                    "abs_spearman_corr": 0.990188
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_mean",
+                    "feature_b": "tf_stft_centroid_mid_mean",
+                    "abs_spearman_corr": 0.988796
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_iqr",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.988573
+                },
+                {
+                    "feature_a": "tf_morlet_energy_side_median",
+                    "feature_b": "tf_morlet_energy_side_mean",
+                    "abs_spearman_corr": 0.987668
+                },
+                {
+                    "feature_a": "tf_morlet_mid_1000hz_iqr",
+                    "feature_b": "tf_morlet_mid_1000hz_mean",
+                    "abs_spearman_corr": 0.986061
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_mean",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.985408
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_median",
+                    "feature_b": "tf_morlet_side_350hz_mean",
+                    "abs_spearman_corr": 0.985095
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_median",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.984753
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_median",
+                    "feature_b": "tf_stft_centroid_mid_median",
+                    "abs_spearman_corr": 0.983364
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_mean",
+                    "feature_b": "fr_right_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.983196
+                },
+                {
+                    "feature_a": "tf_morlet_side_8hz_median",
+                    "feature_b": "tf_morlet_side_8hz_mean",
+                    "abs_spearman_corr": 0.981322
+                },
+                {
+                    "feature_a": "tf_morlet_side_16hz_median",
+                    "feature_b": "tf_morlet_side_16hz_mean",
+                    "abs_spearman_corr": 0.980499
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_iqr",
+                    "feature_b": "tf_morlet_side_350hz_mean",
+                    "abs_spearman_corr": 0.980175
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_median",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.979975
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "fr_right_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.978782
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_median",
+                    "feature_b": "tf_morlet_side_120hz_mean",
+                    "abs_spearman_corr": 0.97855
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.978505
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_iqr",
+                    "feature_b": "tf_morlet_side_120hz_mean",
+                    "abs_spearman_corr": 0.97804
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_std",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.977685
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_iqr",
+                    "feature_b": "tf_morlet_side_1000hz_std",
+                    "abs_spearman_corr": 0.977679
+                },
+                {
+                    "feature_a": "tf_morlet_mid_1000hz_median",
+                    "feature_b": "tf_morlet_mid_1000hz_mean",
+                    "abs_spearman_corr": 0.977113
+                },
+                {
+                    "feature_a": "tf_stft_bandwidth_side_median",
+                    "feature_b": "tf_stft_bandwidth_side_mean",
+                    "abs_spearman_corr": 0.977056
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_iqr",
+                    "feature_b": "tf_morlet_side_350hz_std",
+                    "abs_spearman_corr": 0.976638
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_std",
+                    "feature_b": "tf_stft_centroid_mid_std",
+                    "abs_spearman_corr": 0.976404
+                },
+                {
+                    "feature_a": "tf_morlet_mid_350hz_median",
+                    "feature_b": "tf_morlet_mid_350hz_mean",
+                    "abs_spearman_corr": 0.975891
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_median",
+                    "feature_b": "tf_morlet_mid_3000hz_mean",
+                    "abs_spearman_corr": 0.975732
+                },
+                {
+                    "feature_a": "tf_morlet_side_16hz_iqr",
+                    "feature_b": "tf_morlet_side_16hz_mean",
+                    "abs_spearman_corr": 0.97448
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_median",
+                    "abs_spearman_corr": 0.97397
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_std",
+                    "abs_spearman_corr": 0.973328
+                },
+                {
+                    "feature_a": "tf_morlet_side_8hz_iqr",
+                    "feature_b": "tf_morlet_side_8hz_mean",
+                    "abs_spearman_corr": 0.972627
+                },
+                {
+                    "feature_a": "tf_morlet_side_40hz_iqr",
+                    "feature_b": "tf_morlet_side_40hz_mean",
+                    "abs_spearman_corr": 0.971101
+                },
+                {
+                    "feature_a": "fr_right_band_power_low_mid_250_500hz",
+                    "feature_b": "fr_left_band_power_low_mid_250_500hz",
+                    "abs_spearman_corr": 0.970926
+                },
+                {
+                    "feature_a": "tf_morlet_mid_8hz_median",
+                    "feature_b": "tf_morlet_mid_8hz_mean",
+                    "abs_spearman_corr": 0.970895
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_std",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.970865
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "tf_morlet_mid_3000hz_median",
+                    "abs_spearman_corr": 0.970322
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_iqr",
+                    "feature_b": "tf_morlet_side_120hz_std",
+                    "abs_spearman_corr": 0.969755
+                },
+                {
+                    "feature_a": "tf_morlet_side_40hz_median",
+                    "feature_b": "tf_morlet_side_40hz_mean",
+                    "abs_spearman_corr": 0.969491
+                },
+                {
+                    "feature_a": "fr_right_band_power_mid_500_2000hz",
+                    "feature_b": "fr_left_band_power_mid_500_2000hz",
+                    "abs_spearman_corr": 0.968561
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_std",
+                    "feature_b": "fr_right_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.966118
+                },
+                {
+                    "feature_a": "tf_morlet_energy_side_iqr",
+                    "feature_b": "tf_morlet_energy_side_std",
+                    "abs_spearman_corr": 0.966021
+                },
+                {
+                    "feature_a": "md_env_slope_abs_mono_iqr",
+                    "feature_b": "md_env_slope_abs_mono_mean",
+                    "abs_spearman_corr": 0.96564
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_std",
+                    "feature_b": "tf_morlet_side_120hz_mean",
+                    "abs_spearman_corr": 0.965495
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_iqr",
+                    "feature_b": "tf_morlet_side_1000hz_median",
+                    "abs_spearman_corr": 0.965035
+                },
+                {
+                    "feature_a": "tf_morlet_side_16hz_mean",
+                    "feature_b": "tf_morlet_side_8hz_mean",
+                    "abs_spearman_corr": 0.964596
+                }
+            ]
+        },
+        "fold_4": {
+            "corr_threshold": 0.9,
+            "high_corr_pair_count": 175,
+            "top_high_corr_pairs": [
+                {
+                    "feature_a": "fr_right_band_power_brilliance_6000_20000hz",
+                    "feature_b": "fr_left_band_power_brilliance_6000_20000hz",
+                    "abs_spearman_corr": 0.996676
+                },
+                {
+                    "feature_a": "fr_right_band_power_presence_4000_6000hz",
+                    "feature_b": "fr_left_band_power_presence_4000_6000hz",
+                    "abs_spearman_corr": 0.996314
+                },
+                {
+                    "feature_a": "fr_right_band_power_high_mid_2000_4000hz",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.993772
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.992574
+                },
+                {
+                    "feature_a": "st_inter_channel_difference_mean_abs",
+                    "feature_b": "st_inter_channel_difference_rms",
+                    "abs_spearman_corr": 0.992558
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "tf_morlet_mid_3000hz_mean",
+                    "abs_spearman_corr": 0.991991
+                },
+                {
+                    "feature_a": "fr_right_band_power_sub_bass_20_60hz",
+                    "feature_b": "fr_left_band_power_sub_bass_20_60hz",
+                    "abs_spearman_corr": 0.991125
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_iqr",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.988992
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_mean",
+                    "feature_b": "tf_stft_centroid_mid_mean",
+                    "abs_spearman_corr": 0.987935
+                },
+                {
+                    "feature_a": "tf_morlet_mid_1000hz_iqr",
+                    "feature_b": "tf_morlet_mid_1000hz_mean",
+                    "abs_spearman_corr": 0.98677
+                },
+                {
+                    "feature_a": "tf_morlet_energy_side_median",
+                    "feature_b": "tf_morlet_energy_side_mean",
+                    "abs_spearman_corr": 0.98659
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_mean",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.985341
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_median",
+                    "feature_b": "tf_morlet_side_350hz_mean",
+                    "abs_spearman_corr": 0.984576
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_mean",
+                    "feature_b": "fr_right_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.984372
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_median",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.983921
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_median",
+                    "feature_b": "tf_stft_centroid_mid_median",
+                    "abs_spearman_corr": 0.983571
+                },
+                {
+                    "feature_a": "tf_morlet_side_8hz_median",
+                    "feature_b": "tf_morlet_side_8hz_mean",
+                    "abs_spearman_corr": 0.981075
+                },
+                {
+                    "feature_a": "tf_morlet_side_16hz_median",
+                    "feature_b": "tf_morlet_side_16hz_mean",
+                    "abs_spearman_corr": 0.980195
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_median",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.979258
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "fr_right_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.979099
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_iqr",
+                    "feature_b": "tf_morlet_side_350hz_mean",
+                    "abs_spearman_corr": 0.979039
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "fr_left_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.97893
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_iqr",
+                    "feature_b": "tf_morlet_side_120hz_mean",
+                    "abs_spearman_corr": 0.977989
+                },
+                {
+                    "feature_a": "tf_morlet_mid_1000hz_median",
+                    "feature_b": "tf_morlet_mid_1000hz_mean",
+                    "abs_spearman_corr": 0.977308
+                },
+                {
+                    "feature_a": "tf_morlet_mid_350hz_median",
+                    "feature_b": "tf_morlet_mid_350hz_mean",
+                    "abs_spearman_corr": 0.977191
+                },
+                {
+                    "feature_a": "tf_stft_bandwidth_side_median",
+                    "feature_b": "tf_stft_bandwidth_side_mean",
+                    "abs_spearman_corr": 0.976892
+                },
+                {
+                    "feature_a": "tf_stft_rolloff85_mid_std",
+                    "feature_b": "tf_stft_centroid_mid_std",
+                    "abs_spearman_corr": 0.976821
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_std",
+                    "feature_b": "tf_morlet_side_3000hz_mean",
+                    "abs_spearman_corr": 0.97656
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_median",
+                    "feature_b": "tf_morlet_side_120hz_mean",
+                    "abs_spearman_corr": 0.976491
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_iqr",
+                    "feature_b": "tf_morlet_side_1000hz_std",
+                    "abs_spearman_corr": 0.97648
+                },
+                {
+                    "feature_a": "fr_right_band_power_mid_500_2000hz",
+                    "feature_b": "fr_left_band_power_mid_500_2000hz",
+                    "abs_spearman_corr": 0.975783
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_median",
+                    "feature_b": "tf_morlet_mid_3000hz_mean",
+                    "abs_spearman_corr": 0.975487
+                },
+                {
+                    "feature_a": "tf_morlet_side_350hz_iqr",
+                    "feature_b": "tf_morlet_side_350hz_std",
+                    "abs_spearman_corr": 0.975439
+                },
+                {
+                    "feature_a": "tf_morlet_side_16hz_iqr",
+                    "feature_b": "tf_morlet_side_16hz_mean",
+                    "abs_spearman_corr": 0.974482
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_median",
+                    "abs_spearman_corr": 0.97387
+                },
+                {
+                    "feature_a": "tf_morlet_side_8hz_iqr",
+                    "feature_b": "tf_morlet_side_8hz_mean",
+                    "abs_spearman_corr": 0.972554
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_std",
+                    "feature_b": "tf_morlet_side_1000hz_mean",
+                    "abs_spearman_corr": 0.971571
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_iqr",
+                    "feature_b": "tf_morlet_mid_3000hz_median",
+                    "abs_spearman_corr": 0.971008
+                },
+                {
+                    "feature_a": "tf_morlet_side_3000hz_iqr",
+                    "feature_b": "tf_morlet_side_3000hz_std",
+                    "abs_spearman_corr": 0.970923
+                },
+                {
+                    "feature_a": "fr_right_band_power_low_mid_250_500hz",
+                    "feature_b": "fr_left_band_power_low_mid_250_500hz",
+                    "abs_spearman_corr": 0.970062
+                },
+                {
+                    "feature_a": "tf_morlet_side_40hz_iqr",
+                    "feature_b": "tf_morlet_side_40hz_mean",
+                    "abs_spearman_corr": 0.969676
+                },
+                {
+                    "feature_a": "tf_morlet_mid_8hz_median",
+                    "feature_b": "tf_morlet_mid_8hz_mean",
+                    "abs_spearman_corr": 0.969131
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_iqr",
+                    "feature_b": "tf_morlet_side_120hz_std",
+                    "abs_spearman_corr": 0.968436
+                },
+                {
+                    "feature_a": "tf_morlet_side_40hz_median",
+                    "feature_b": "tf_morlet_side_40hz_mean",
+                    "abs_spearman_corr": 0.968332
+                },
+                {
+                    "feature_a": "md_env_slope_abs_mono_iqr",
+                    "feature_b": "md_env_slope_abs_mono_mean",
+                    "abs_spearman_corr": 0.966117
+                },
+                {
+                    "feature_a": "tf_morlet_side_1000hz_iqr",
+                    "feature_b": "tf_morlet_side_1000hz_median",
+                    "abs_spearman_corr": 0.96565
+                },
+                {
+                    "feature_a": "tf_morlet_mid_3000hz_std",
+                    "feature_b": "fr_right_band_power_high_mid_2000_4000hz",
+                    "abs_spearman_corr": 0.965371
+                },
+                {
+                    "feature_a": "fr_right_peak_1_power",
+                    "feature_b": "fr_left_peak_1_power",
+                    "abs_spearman_corr": 0.9647
+                },
+                {
+                    "feature_a": "tf_morlet_energy_side_iqr",
+                    "feature_b": "tf_morlet_energy_side_std",
+                    "abs_spearman_corr": 0.964548
+                },
+                {
+                    "feature_a": "tf_morlet_side_120hz_std",
+                    "feature_b": "tf_morlet_side_120hz_mean",
+                    "abs_spearman_corr": 0.96435
+                }
+            ]
+        }
+    }
+}
