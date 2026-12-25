@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import json
@@ -35,7 +34,7 @@ NEGATIVE_LABEL = 0       # NDD
 
 DECISION_THRESHOLD = 0.5
 
-MODEL_NAME = "XGBoost"
+MODEL_NAME = "xgboost"
 OWNER = "person_a"
 
 FEATURE_PREFIXES = ("st_", "fr_", "tf_", "md_")
@@ -61,6 +60,19 @@ TARGET_CANDIDATES = (
     "class",
 )
 
+XGBOOST_PARAMS: dict[str, Any] = {
+    "n_estimators": 500,
+    "max_depth": 6,
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "objective": "binary:logistic",
+    "eval_metric": "logloss",
+    "random_state": RANDOM_SEED,
+    "n_jobs": -1,
+    "tree_method": "hist",
+}
+
 
 # ============================================================
 # 2. PERSON A EXPERIMENT CONFIGURATION
@@ -68,18 +80,18 @@ TARGET_CANDIDATES = (
 
 PERSON_A_EXPERIMENTS = (
     # Individual experiments
-    ("XGB-01", "Individual", ("st_",)),
-    ("XGB-02", "Individual", ("fr_",)),
-    ("XGB-03", "Individual", ("tf_",)),
-    ("XGB-04", "Individual", ("md_",)),
+    ("XGB-01", "Individual", ("st_",), "Stereo"),
+    ("XGB-02", "Individual", ("fr_",), "Frequency"),
+    ("XGB-03", "Individual", ("tf_",), "Time-Frequency"),
+    ("XGB-04", "Individual", ("md_",), "Modulation"),
 
     # Pairwise experiments
-    ("XGB-05", "Pairwise", ("st_", "fr_")),
-    ("XGB-06", "Pairwise", ("st_", "tf_")),
-    ("XGB-07", "Pairwise", ("st_", "md_")),
-    ("XGB-08", "Pairwise", ("fr_", "tf_")),
-    ("XGB-09", "Pairwise", ("fr_", "md_")),
-    ("XGB-10", "Pairwise", ("tf_", "md_")),
+    ("XGB-05", "Pairwise", ("st_", "fr_"), "Stereo + Frequency"),
+    ("XGB-06", "Pairwise", ("st_", "tf_"), "Stereo + Time-Frequency"),
+    ("XGB-07", "Pairwise", ("st_", "md_"), "Stereo + Modulation"),
+    ("XGB-08", "Pairwise", ("fr_", "tf_"), "Frequency + Time-Frequency"),
+    ("XGB-09", "Pairwise", ("fr_", "md_"), "Frequency + Modulation"),
+    ("XGB-10", "Pairwise", ("tf_", "md_"), "Time-Frequency + Modulation"),
 )
 
 
@@ -98,18 +110,31 @@ METRIC_NAMES = (
 # 3. PROJECT PATHS
 # ============================================================
 
-def resolve_project_root() -> Path:
+def resolve_project_root(
+    project_root: str | Path | None = None,
+) -> Path:
     """
-    Resolve project root from this script location.
-
-    Expected structure:
-
-        project_root/
-            data/
-            stage_06_feature_selection_xgboost/
-                01_groups/
-                    01a_phase1_groups_person_a.py
+    Resolve project root without hardcoded machine-specific paths.
     """
+
+    if project_root is not None:
+        root = Path(project_root).expanduser().resolve()
+        if not root.is_dir():
+            raise NotADirectoryError(
+                f"PROJECT_ROOT does not exist: {root}"
+            )
+        return root
+
+    here = Path(__file__).resolve()
+    for candidate in (here.parent, *here.parents):
+        if (
+            candidate
+            / "data"
+            / "processed"
+            / "features"
+            / "features_merged.parquet"
+        ).is_file():
+            return candidate
 
     return Path(__file__).resolve().parents[2]
 
@@ -130,6 +155,7 @@ def get_output_directory(project_root: Path) -> Path:
         / "outputs"
         / "stage_06_feature_selection_xgboost"
         / "phase_1_groups"
+        / OWNER
     )
 
 
@@ -283,9 +309,14 @@ def validate_dataset_keys(
                 f"Missing values detected in {column}."
             )
 
-    if df["segment_path"].duplicated().any():
+    if df["segment_path"].astype(str).duplicated().any():
         raise ValueError(
             "Duplicate segment_path values detected."
+        )
+
+    if df["group_id"].astype(str).str.strip().eq("").any():
+        raise ValueError(
+            "group_id contains blank identifiers."
         )
 
     print("Dataset key validation: PASSED")
@@ -348,7 +379,7 @@ def validate_feature_groups(
                 f"found {actual_count}."
             )
 
-    print("Total features: 141")
+    print(f"Total features: {expected_total}")
     print("Feature group validation: PASSED")
 
 
@@ -360,12 +391,12 @@ def select_features_by_prefixes(
     Select features for one experiment.
     """
 
-    selected = [
+    selected = sorted(
         column
         for column in df.columns
         if isinstance(column, str)
         and column.startswith(prefixes)
-    ]
+    )
 
     expected_count = sum(
         EXPECTED_FEATURE_COUNTS[prefix]
@@ -478,32 +509,12 @@ def validate_folds(
 # 8. XGBOOST BASELINE MODEL
 # ============================================================
 
-def build_xgb_model(
-    scale_pos_weight: float,
-) -> XGBClassifier:
+def build_xgb_model() -> XGBClassifier:
     """
-    Fixed baseline configuration.
-
-    The same configuration is used for all Person A
-    experiments to ensure a fair feature-group comparison.
+    Shared baseline configuration aligned with Person B and Stage 5.
     """
 
-    return XGBClassifier(
-        objective="binary:logistic",
-        n_estimators=300,
-        max_depth=5,
-        learning_rate=0.05,
-        subsample=0.8,
-        colsample_bytree=0.8,
-        reg_alpha=0.0,
-        reg_lambda=1.0,
-        eval_metric="logloss",
-        random_state=RANDOM_SEED,
-        n_jobs=-1,
-        tree_method="hist",
-        scale_pos_weight=scale_pos_weight,
-        verbosity=0,
-    )
+    return XGBClassifier(**XGBOOST_PARAMS)
 
 
 # ============================================================
@@ -526,11 +537,9 @@ def compute_fold_metrics(
         "accuracy": float(
             accuracy_score(y_true, y_pred)
         ),
-
         "balanced_accuracy": float(
             balanced_accuracy_score(y_true, y_pred)
         ),
-
         "macro_f1": float(
             f1_score(
                 y_true,
@@ -539,7 +548,6 @@ def compute_fold_metrics(
                 zero_division=0,
             )
         ),
-
         "dd_precision": float(
             precision_score(
                 y_true,
@@ -548,7 +556,6 @@ def compute_fold_metrics(
                 zero_division=0,
             )
         ),
-
         "dd_recall": float(
             recall_score(
                 y_true,
@@ -557,11 +564,9 @@ def compute_fold_metrics(
                 zero_division=0,
             )
         ),
-
         "roc_auc": float(
             roc_auc_score(y_true, y_prob)
         ),
-
         "pr_auc": float(
             average_precision_score(y_true, y_prob)
         ),
@@ -576,7 +581,7 @@ def run_single_experiment(
     df: pd.DataFrame,
     y_all: np.ndarray,
     folds_all: np.ndarray,
-    experiment: tuple[str, str, tuple[str, ...]],
+    experiment: tuple[str, str, tuple[str, ...], str],
 ) -> tuple[
     dict[str, Any],
     list[dict[str, Any]],
@@ -586,7 +591,7 @@ def run_single_experiment(
     Execute one experiment across the five fixed outer folds.
     """
 
-    exp_id, exp_type, prefixes = experiment
+    exp_id, exp_type, prefixes, group_names = experiment
 
     feature_columns = select_features_by_prefixes(
         df,
@@ -607,7 +612,7 @@ def run_single_experiment(
     print("\n" + "=" * 65)
     print(f"Experiment: {exp_id}")
     print(f"Type: {exp_type}")
-    print(f"Feature groups: {' + '.join(prefixes)}")
+    print(f"Feature groups: {group_names} ({' + '.join(prefixes)})")
     print(f"Number of features: {n_features}")
     print("=" * 65)
 
@@ -624,18 +629,11 @@ def run_single_experiment(
         dtype=np.float64,
     )
 
-    # --------------------------------------------------------
-    # Fixed Outer Folds
-    # --------------------------------------------------------
-
     for fold_value in EXPECTED_FOLDS:
 
         print(f"\n{exp_id} | Fold {fold_value}")
 
-        validation_mask = (
-            folds_all == fold_value
-        )
-
+        validation_mask = (folds_all == fold_value)
         training_mask = ~validation_mask
 
         X_train = X_all[training_mask]
@@ -649,27 +647,15 @@ def run_single_experiment(
                 f"Empty train/validation partition in fold {fold_value}."
             )
 
-        # Class weights are calculated from training data only.
-        positive_count = int(
-            np.sum(y_train == POSITIVE_LABEL)
-        )
-
-        negative_count = int(
-            np.sum(y_train == NEGATIVE_LABEL)
-        )
-
-        if positive_count == 0 or negative_count == 0:
+        if (
+            np.sum(y_train == POSITIVE_LABEL) == 0
+            or np.sum(y_train == NEGATIVE_LABEL) == 0
+        ):
             raise ValueError(
                 f"Both classes must exist in training fold {fold_value}."
             )
 
-        scale_pos_weight = (
-            negative_count / positive_count
-        )
-
-        model = build_xgb_model(
-            scale_pos_weight=scale_pos_weight
-        )
+        model = build_xgb_model()
 
         model.fit(
             X_train,
@@ -677,33 +663,28 @@ def run_single_experiment(
             verbose=False,
         )
 
-        # Predict probabilities for the held-out fold.
         val_probs = model.predict_proba(X_val)[:, 1]
-
         oof_probs[validation_mask] = val_probs
 
-        # Calculate metrics.
         metrics = compute_fold_metrics(
             y_true=y_val,
             y_prob=val_probs,
         )
 
         for metric in METRIC_NAMES:
-            fold_metric_values[metric].append(
-                metrics[metric]
-            )
+            fold_metric_values[metric].append(metrics[metric])
 
         fold_record = {
-            "exp_id": exp_id,
-            "owner": OWNER,
-            "model_name": MODEL_NAME,
-            "exp_type": exp_type,
-            "prefixes": "+".join(prefixes),
+            "experiment_id": exp_id,
+            "experiment_type": exp_type,
+            "feature_group_names": group_names,
+            "feature_prefixes": "+".join(prefixes),
             "n_features": n_features,
+            "model_name": MODEL_NAME,
+            "owner": OWNER,
             "fold": int(fold_value),
             "random_seed": RANDOM_SEED,
             "decision_threshold": DECISION_THRESHOLD,
-            "scale_pos_weight": float(scale_pos_weight),
             "n_train_samples": int(len(y_train)),
             "n_validation_samples": int(len(y_val)),
             **metrics,
@@ -717,10 +698,6 @@ def run_single_experiment(
             f"PR-AUC: {metrics['pr_auc']:.4f}"
         )
 
-    # --------------------------------------------------------
-    # OOF Completeness Check
-    # --------------------------------------------------------
-
     if np.isnan(oof_probs).any():
         raise RuntimeError(
             f"Incomplete OOF predictions for {exp_id}."
@@ -731,53 +708,34 @@ def run_single_experiment(
             f"OOF sample count mismatch for {exp_id}."
         )
 
-    # --------------------------------------------------------
-    # Aggregate Mean and Standard Deviation
-    # --------------------------------------------------------
-
-    summary_record = {
-        "exp_id": exp_id,
-        "owner": OWNER,
-        "model_name": MODEL_NAME,
-        "exp_type": exp_type,
-        "prefixes": "+".join(prefixes),
+    summary_record: dict[str, Any] = {
+        "experiment_id": exp_id,
+        "experiment_type": exp_type,
+        "feature_group_names": group_names,
+        "feature_prefixes": "+".join(prefixes),
         "n_features": n_features,
+        "model_name": MODEL_NAME,
+        "owner": OWNER,
         "n_folds": N_SPLITS,
         "random_seed": RANDOM_SEED,
         "decision_threshold": DECISION_THRESHOLD,
     }
 
     for metric in METRIC_NAMES:
-
         values = np.asarray(
             fold_metric_values[metric],
             dtype=np.float64,
         )
-
-        summary_record[f"{metric}_mean"] = float(
-            np.mean(values)
-        )
-
-        summary_record[f"{metric}_std"] = float(
-            np.std(values, ddof=1)
-        )
-
-    # --------------------------------------------------------
-    # Standardized OOF Output
-    # --------------------------------------------------------
+        summary_record[f"{metric}_mean"] = float(np.mean(values))
+        summary_record[f"{metric}_std"] = float(np.std(values, ddof=1))
 
     oof_part = df[list(KEY_COLUMNS)].copy()
-
-    oof_part["exp_id"] = exp_id
+    oof_part["experiment_id"] = exp_id
     oof_part["owner"] = OWNER
     oof_part["model_name"] = MODEL_NAME
-
     oof_part["y_true"] = y_all
     oof_part["y_prob"] = oof_probs
-
-    oof_part["y_pred"] = (
-        oof_probs >= DECISION_THRESHOLD
-    ).astype(np.int64)
+    oof_part["y_pred"] = (oof_probs >= DECISION_THRESHOLD).astype(np.int64)
 
     return (
         summary_record,
@@ -791,56 +749,39 @@ def run_single_experiment(
 # ============================================================
 
 def run_phase1_groups_person_a(
+    project_root: str | Path | None = None,
     features_df: pd.DataFrame | None = None,
     save_outputs: bool = True,
-) -> pd.DataFrame:
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Main orchestrator for Person A.
 
     Executes:
         XGB-01 to XGB-10
-
-    4 Individual experiments
-    6 Pairwise experiments
-    5 fixed outer folds
     """
 
-    project_root = resolve_project_root()
+    root = resolve_project_root(project_root)
 
     print("\n" + "=" * 70)
     print("STAGE 06 - PHASE 1 - PERSON A")
     print("Feature Group Analysis")
     print("=" * 70)
 
-    # --------------------------------------------------------
-    # Load data
-    # --------------------------------------------------------
-
     if features_df is None:
-        df = load_features_dataframe(project_root)
+        df = load_features_dataframe(root)
     else:
         df = features_df.copy().reset_index(drop=True)
 
     print(f"Dataset shape: {df.shape}")
 
-    # --------------------------------------------------------
-    # Validate schema
-    # --------------------------------------------------------
-
     validate_required_columns(df)
 
     target_column = detect_target_column(df)
-
     print(f"Detected target column: {target_column}")
 
-    y_all = normalize_target(
-        df[target_column]
-    )
-
+    y_all = normalize_target(df[target_column])
     validate_dataset_keys(df)
-
     validate_feature_groups(df)
-
     unique_folds = validate_folds(df)
 
     folds_all = pd.to_numeric(
@@ -854,75 +795,48 @@ def run_phase1_groups_person_a(
         f"DD={(y_all == POSITIVE_LABEL).sum()}"
     )
 
-    # --------------------------------------------------------
-    # Execute experiments
-    # --------------------------------------------------------
-
     summary_rows: list[dict[str, Any]] = []
     all_fold_rows: list[dict[str, Any]] = []
     oof_frames: list[pd.DataFrame] = []
 
     for experiment in PERSON_A_EXPERIMENTS:
-
-        summary_record, fold_rows, oof_part = (
-            run_single_experiment(
-                df=df,
-                y_all=y_all,
-                folds_all=folds_all,
-                experiment=experiment,
-            )
+        summary_record, fold_rows, oof_part = run_single_experiment(
+            df=df,
+            y_all=y_all,
+            folds_all=folds_all,
+            experiment=experiment,
         )
-
         summary_rows.append(summary_record)
         all_fold_rows.extend(fold_rows)
         oof_frames.append(oof_part)
 
-    # --------------------------------------------------------
-    # Combine outputs
-    # --------------------------------------------------------
-
     summary_df = pd.DataFrame(summary_rows)
-
-    fold_metrics_df = pd.DataFrame(
-        all_fold_rows
-    )
-
-    oof_df = pd.concat(
-        oof_frames,
-        ignore_index=True,
-    )
-
-    # --------------------------------------------------------
-    # Validate output structure
-    # --------------------------------------------------------
+    fold_metrics_df = pd.DataFrame(all_fold_rows)
+    oof_df = pd.concat(oof_frames, ignore_index=True)
 
     expected_experiment_ids = [
         experiment[0]
         for experiment in PERSON_A_EXPERIMENTS
     ]
 
-    if summary_df["exp_id"].tolist() != expected_experiment_ids:
+    if summary_df["experiment_id"].tolist() != expected_experiment_ids:
         raise RuntimeError(
             "Experiment summary IDs do not match configuration."
         )
 
-    if len(fold_metrics_df) != (
-        len(PERSON_A_EXPERIMENTS) * N_SPLITS
-    ):
+    if len(fold_metrics_df) != len(PERSON_A_EXPERIMENTS) * N_SPLITS:
         raise RuntimeError(
             "Unexpected number of fold metric records."
         )
 
-    if len(oof_df) != (
-        len(PERSON_A_EXPERIMENTS) * len(df)
-    ):
+    if len(oof_df) != len(PERSON_A_EXPERIMENTS) * len(df):
         raise RuntimeError(
             "Unexpected number of OOF prediction rows."
         )
 
     required_oof_columns = [
         *KEY_COLUMNS,
-        "exp_id",
+        "experiment_id",
         "owner",
         "model_name",
         "y_true",
@@ -941,68 +855,33 @@ def run_phase1_groups_person_a(
             f"Missing OOF columns: {missing_oof_columns}"
         )
 
-    # --------------------------------------------------------
-    # Save Person A outputs
-    # --------------------------------------------------------
-
     if save_outputs:
+        output_dir = get_output_directory(root)
+        output_dir.mkdir(parents=True, exist_ok=True)
 
-        output_dir = get_output_directory(
-            project_root
-        )
+        summary_path = output_dir / "group_results_person_a.csv"
+        fold_metrics_path = output_dir / "group_fold_results_person_a.csv"
+        oof_path = output_dir / "group_oof_person_a.parquet"
+        manifest_path = output_dir / "person_a_manifest.json"
 
-        output_dir.mkdir(
-            parents=True,
-            exist_ok=True,
-        )
-
-        summary_path = (
-            output_dir
-            / "person_a_group_results.csv"
-        )
-
-        fold_metrics_path = (
-            output_dir
-            / "person_a_group_fold_metrics.csv"
-        )
-
-        oof_path = (
-            output_dir
-            / "person_a_group_oof.parquet"
-        )
-
-        manifest_path = (
-            output_dir
-            / "person_a_manifest.json"
-        )
-
-        summary_df.to_csv(
-            summary_path,
-            index=False,
-        )
-
-        fold_metrics_df.to_csv(
-            fold_metrics_path,
-            index=False,
-        )
-
-        oof_df.to_parquet(
-            oof_path,
-            index=False,
-        )
+        summary_df.to_csv(summary_path, index=False)
+        fold_metrics_df.to_csv(fold_metrics_path, index=False)
+        oof_df.to_parquet(oof_path, index=False)
 
         manifest = {
             "phase": "phase_1_groups",
             "owner": OWNER,
             "model_name": MODEL_NAME,
+            "xgboost_params": XGBOOST_PARAMS,
             "target_column": target_column,
             "experiments": [
                 {
-                    "exp_id": exp_id,
-                    "type": exp_type,
-                    "prefixes": list(prefixes),
+                    "experiment_id": exp_id,
+                    "experiment_type": exp_type,
+                    "feature_group_names": group_names,
+                    "feature_prefixes": list(prefixes),
                 }
-                for exp_id, exp_type, prefixes
+                for exp_id, exp_type, prefixes, group_names
                 in PERSON_A_EXPERIMENTS
             ],
             "n_experiments": len(PERSON_A_EXPERIMENTS),
@@ -1011,9 +890,7 @@ def run_phase1_groups_person_a(
             "random_seed": RANDOM_SEED,
             "decision_threshold": DECISION_THRESHOLD,
             "feature_counts": EXPECTED_FEATURE_COUNTS,
-            "n_features_total": sum(
-                EXPECTED_FEATURE_COUNTS.values()
-            ),
+            "n_features_total": sum(EXPECTED_FEATURE_COUNTS.values()),
             "n_samples": len(df),
             "outputs": {
                 "summary_csv": summary_path.name,
@@ -1023,32 +900,23 @@ def run_phase1_groups_person_a(
         }
 
         manifest_path.write_text(
-            json.dumps(
-                manifest,
-                indent=4,
-            ),
+            json.dumps(manifest, indent=4),
             encoding="utf-8",
         )
 
         print("\nPERSON A OUTPUTS SAVED")
-
         print(summary_path)
         print(fold_metrics_path)
         print(oof_path)
         print(manifest_path)
 
-    # --------------------------------------------------------
-    # Final summary
-    # --------------------------------------------------------
-
     print("\n" + "=" * 70)
     print("PERSON A PHASE 1 COMPLETED")
     print("=" * 70)
-
     print(
         summary_df[
             [
-                "exp_id",
+                "experiment_id",
                 "n_features",
                 "macro_f1_mean",
                 "macro_f1_std",
@@ -1060,7 +928,7 @@ def run_phase1_groups_person_a(
         ].to_string(index=False)
     )
 
-    return summary_df
+    return fold_metrics_df, summary_df
 
 
 # ============================================================
@@ -1068,8 +936,8 @@ def run_phase1_groups_person_a(
 # ============================================================
 
 def main() -> None:
-
     run_phase1_groups_person_a(
+        project_root=None,
         features_df=None,
         save_outputs=True,
     )

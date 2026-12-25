@@ -1,0 +1,130 @@
+{
+    "phase": "phase_1_groups",
+    "owner": "person_a",
+    "model_name": "xgboost",
+    "xgboost_params": {
+        "n_estimators": 500,
+        "max_depth": 6,
+        "learning_rate": 0.05,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "objective": "binary:logistic",
+        "eval_metric": "logloss",
+        "random_state": 42,
+        "n_jobs": -1,
+        "tree_method": "hist"
+    },
+    "target_column": "label",
+    "experiments": [
+        {
+            "experiment_id": "XGB-01",
+            "experiment_type": "Individual",
+            "feature_group_names": "Stereo",
+            "feature_prefixes": [
+                "st_"
+            ]
+        },
+        {
+            "experiment_id": "XGB-02",
+            "experiment_type": "Individual",
+            "feature_group_names": "Frequency",
+            "feature_prefixes": [
+                "fr_"
+            ]
+        },
+        {
+            "experiment_id": "XGB-03",
+            "experiment_type": "Individual",
+            "feature_group_names": "Time-Frequency",
+            "feature_prefixes": [
+                "tf_"
+            ]
+        },
+        {
+            "experiment_id": "XGB-04",
+            "experiment_type": "Individual",
+            "feature_group_names": "Modulation",
+            "feature_prefixes": [
+                "md_"
+            ]
+        },
+        {
+            "experiment_id": "XGB-05",
+            "experiment_type": "Pairwise",
+            "feature_group_names": "Stereo + Frequency",
+            "feature_prefixes": [
+                "st_",
+                "fr_"
+            ]
+        },
+        {
+            "experiment_id": "XGB-06",
+            "experiment_type": "Pairwise",
+            "feature_group_names": "Stereo + Time-Frequency",
+            "feature_prefixes": [
+                "st_",
+                "tf_"
+            ]
+        },
+        {
+            "experiment_id": "XGB-07",
+            "experiment_type": "Pairwise",
+            "feature_group_names": "Stereo + Modulation",
+            "feature_prefixes": [
+                "st_",
+                "md_"
+            ]
+        },
+        {
+            "experiment_id": "XGB-08",
+            "experiment_type": "Pairwise",
+            "feature_group_names": "Frequency + Time-Frequency",
+            "feature_prefixes": [
+                "fr_",
+                "tf_"
+            ]
+        },
+        {
+            "experiment_id": "XGB-09",
+            "experiment_type": "Pairwise",
+            "feature_group_names": "Frequency + Modulation",
+            "feature_prefixes": [
+                "fr_",
+                "md_"
+            ]
+        },
+        {
+            "experiment_id": "XGB-10",
+            "experiment_type": "Pairwise",
+            "feature_group_names": "Time-Frequency + Modulation",
+            "feature_prefixes": [
+                "tf_",
+                "md_"
+            ]
+        }
+    ],
+    "n_experiments": 10,
+    "n_splits": 5,
+    "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+    ],
+    "random_seed": 42,
+    "decision_threshold": 0.5,
+    "feature_counts": {
+        "st_": 7,
+        "fr_": 27,
+        "tf_": 92,
+        "md_": 15
+    },
+    "n_features_total": 141,
+    "n_samples": 64397,
+    "outputs": {
+        "summary_csv": "group_results_person_a.csv",
+        "fold_metrics_csv": "group_fold_results_person_a.csv",
+        "oof_parquet": "group_oof_person_a.parquet"
+    }
+}
