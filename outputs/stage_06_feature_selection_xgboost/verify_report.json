@@ -1,8 +1,8 @@
 {
     "stage": "Stage 06 — Feature Selection using XGBoost",
     "phase": "Phase 0 — Input Verification",
-    "timestamp_utc": "2026-12-25T12:35:57.810819+00:00",
-    "project_root": "D:\\Digital-Drug-Detection\\Digital-Drug-Detection",
+    "timestamp_utc": "2026-12-25T13:56:34.235404+00:00",
+    "project_root": "C:\\Users\\maisa\\Downloads\\Digital-Drug-Detection",
     "status": "PASSED",
     "checks": {
         "dataset_keys": true,
@@ -14,9 +14,9 @@
     },
     "errors": [],
     "files": {
-        "features": "D:\\Digital-Drug-Detection\\Digital-Drug-Detection\\data\\processed\\features\\features_merged.parquet",
-        "stage_05_oof": "D:\\Digital-Drug-Detection\\Digital-Drug-Detection\\outputs\\stage_05\\xgboost\\oof_predictions.parquet",
-        "folds_manifest": "D:\\Digital-Drug-Detection\\Digital-Drug-Detection\\data\\processed\\folds_manifest.csv"
+        "features": "C:\\Users\\maisa\\Downloads\\Digital-Drug-Detection\\data\\processed\\features\\features_merged.parquet",
+        "stage_05_oof": "C:\\Users\\maisa\\Downloads\\Digital-Drug-Detection\\outputs\\stage_05\\xgboost\\oof_predictions.parquet",
+        "folds_manifest": "C:\\Users\\maisa\\Downloads\\Digital-Drug-Detection\\data\\processed\\folds_manifest.csv"
     },
     "dataset": {
         "rows": 64397,
@@ -310,5 +310,5 @@
         "failed_checks": 0,
         "all_passed": true
     },
-    "report_path": "D:\\Digital-Drug-Detection\\Digital-Drug-Detection\\outputs\\stage_06_feature_selection_xgboost\\verify_report.json"
+    "report_path": "C:\\Users\\maisa\\Downloads\\Digital-Drug-Detection\\outputs\\stage_06_feature_selection_xgboost\\verify_report.json"
 }
