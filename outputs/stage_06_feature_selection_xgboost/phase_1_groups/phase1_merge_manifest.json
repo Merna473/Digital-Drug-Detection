@@ -1,0 +1,34 @@
+{
+    "phase": "phase_1_groups",
+    "output_summary_csv": "group_results.csv",
+    "output_fold_results_csv": "group_fold_results_merged.csv",
+    "dropped_optional_columns": [
+        "random_seed",
+        "decision_threshold"
+    ],
+    "n_experiments": 15,
+    "expected_experiments": [
+        "XGB-01",
+        "XGB-02",
+        "XGB-03",
+        "XGB-04",
+        "XGB-05",
+        "XGB-06",
+        "XGB-07",
+        "XGB-08",
+        "XGB-09",
+        "XGB-10",
+        "XGB-11",
+        "XGB-12",
+        "XGB-13",
+        "XGB-14",
+        "XGB-15"
+    ],
+    "n_folds": 5,
+    "sources": {
+        "person_a_summary": "outputs\\stage_06_feature_selection_xgboost\\phase_1_groups\\person_a\\group_results_person_a.csv",
+        "person_b_summary": "outputs\\stage_06_feature_selection_xgboost\\phase_1_groups\\person_b\\group_results_person_b.csv",
+        "person_a_folds": "outputs\\stage_06_feature_selection_xgboost\\phase_1_groups\\person_a\\group_fold_results_person_a.csv",
+        "person_b_folds": "outputs\\stage_06_feature_selection_xgboost\\phase_1_groups\\person_b\\group_fold_results_person_b.csv"
+    }
+}
