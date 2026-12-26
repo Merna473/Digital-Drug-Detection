@@ -1,0 +1,59 @@
+{
+    "phase": "phase_2_importance",
+    "step": "merge",
+    "function": "merge_phase2_importance_folds",
+    "n_splits": 5,
+    "random_seed": 42,
+    "positive_label": "DD",
+    "decision_threshold": 0.5,
+    "feature_prefixes": [
+        "st_",
+        "fr_",
+        "tf_",
+        "md_"
+    ],
+    "expected_feature_count": 141,
+    "person_a_shap_partition": "training_only",
+    "person_a_shap_method": "unknown",
+    "person_a_redundancy_method": "spearman_on_train",
+    "person_b_shap_partition": "training_only",
+    "person_b_shap_method": "xgboost_pred_contribs_on_train",
+    "person_b_redundancy_method": "pearson_pairwise_on_train_saved_separately",
+    "folds": {
+        "fold_0": {
+            "rows": 141,
+            "expected_features": 141,
+            "pearson_pairs_rows": 9870,
+            "shap_spearman_rank_corr_a_vs_b": 1.0,
+            "non_zero_nan_columns": {}
+        },
+        "fold_1": {
+            "rows": 141,
+            "expected_features": 141,
+            "pearson_pairs_rows": 9870,
+            "shap_spearman_rank_corr_a_vs_b": 1.0,
+            "non_zero_nan_columns": {}
+        },
+        "fold_2": {
+            "rows": 141,
+            "expected_features": 141,
+            "pearson_pairs_rows": 9870,
+            "shap_spearman_rank_corr_a_vs_b": 1.0,
+            "non_zero_nan_columns": {}
+        },
+        "fold_3": {
+            "rows": 141,
+            "expected_features": 141,
+            "pearson_pairs_rows": 9870,
+            "shap_spearman_rank_corr_a_vs_b": 1.0,
+            "non_zero_nan_columns": {}
+        },
+        "fold_4": {
+            "rows": 141,
+            "expected_features": 141,
+            "pearson_pairs_rows": 9870,
+            "shap_spearman_rank_corr_a_vs_b": 1.0,
+            "non_zero_nan_columns": {}
+        }
+    }
+}
