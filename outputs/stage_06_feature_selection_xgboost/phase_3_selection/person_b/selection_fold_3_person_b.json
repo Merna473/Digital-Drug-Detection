@@ -1,0 +1,853 @@
+{
+    "fold": 3,
+    "owner": "person_b",
+    "methods": [
+        "shap_based_selection",
+        "rfe"
+    ],
+    "selection_partition": "outer_training_only",
+    "inner_cv": {
+        "method": "GroupKFold",
+        "n_splits": 5,
+        "scoring": "balanced_accuracy",
+        "rfe_step": 0.1,
+        "min_features_to_select": 1
+    },
+    "train_sample_count": 52403,
+    "outer_test_sample_count": 11994,
+    "train_group_count": 1471,
+    "outer_test_group_count": 471,
+    "feature_count_before_selection": 141,
+    "selected_feature_count": 127,
+    "rfecv_best_inner_cv_balanced_accuracy": 0.9503541066074014,
+    "shap_based_selection": {
+        "ranking_source": "phase_2_person_b_mean_abs_shap",
+        "selected_features": [
+            "fr_left_peak_1_power",
+            "md_periodicity_dominant_hz",
+            "fr_right_peak_1_power",
+            "tf_stft_flux_mid_std",
+            "st_mean_coherence",
+            "md_crest_factor_mono",
+            "tf_stft_bandwidth_side_median",
+            "tf_morlet_side_120hz_median",
+            "tf_morlet_side_8hz_mean",
+            "tf_stft_flux_side_std",
+            "tf_morlet_side_8hz_median",
+            "tf_morlet_mid_350hz_median",
+            "tf_morlet_side_8hz_std",
+            "fr_left_band_power_brilliance_6000_20000hz",
+            "md_periodicity_mean_pos",
+            "fr_inter_channel_dominant_peak_difference_hz",
+            "tf_stft_flux_mid_median",
+            "tf_stft_rolloff85_mid_mean",
+            "tf_morlet_mid_16hz_median",
+            "tf_morlet_side_120hz_mean",
+            "tf_morlet_side_3000hz_std",
+            "tf_stft_flux_side_median",
+            "tf_morlet_side_40hz_mean",
+            "tf_morlet_mid_40hz_std",
+            "md_periodicity_peak_corr",
+            "tf_morlet_mid_8hz_median",
+            "tf_morlet_mid_8hz_mean",
+            "tf_morlet_side_8hz_iqr",
+            "tf_morlet_side_1000hz_std",
+            "tf_morlet_energy_side_median",
+            "tf_morlet_side_16hz_mean",
+            "fr_right_band_power_brilliance_6000_20000hz",
+            "tf_stft_centroid_side_mean",
+            "fr_left_band_power_sub_bass_20_60hz",
+            "tf_morlet_side_40hz_median",
+            "tf_morlet_energy_mid_std",
+            "md_depth_minmax_mono",
+            "tf_morlet_side_16hz_median",
+            "tf_morlet_side_40hz_std",
+            "tf_morlet_side_120hz_std",
+            "fr_right_peak_1_hz",
+            "st_right_energy",
+            "tf_morlet_side_3000hz_median",
+            "tf_morlet_side_16hz_std",
+            "tf_morlet_mid_120hz_std",
+            "tf_morlet_mid_40hz_median",
+            "tf_stft_bandwidth_side_std",
+            "tf_morlet_mid_120hz_median",
+            "tf_morlet_mid_8hz_std",
+            "tf_morlet_mid_1000hz_std",
+            "tf_morlet_mid_1000hz_iqr",
+            "tf_stft_bandwidth_side_iqr",
+            "tf_stft_bandwidth_side_mean",
+            "tf_stft_centroid_side_median",
+            "tf_morlet_mid_3000hz_std",
+            "fr_right_band_power_sub_bass_20_60hz",
+            "tf_morlet_mid_120hz_iqr",
+            "tf_stft_bandwidth_mid_mean",
+            "tf_morlet_side_16hz_iqr",
+            "md_env_mono_median",
+            "tf_morlet_mid_350hz_iqr",
+            "md_depth_diff_lr",
+            "tf_stft_centroid_mid_std",
+            "tf_stft_flux_side_iqr",
+            "tf_morlet_mid_8hz_iqr",
+            "fr_left_band_power_mid_500_2000hz",
+            "tf_morlet_mid_16hz_std",
+            "st_time_correlation",
+            "md_env_slope_abs_mono_std",
+            "st_left_energy",
+            "md_env_slope_abs_mono_median",
+            "fr_left_peak_1_hz",
+            "fr_left_peak_3_power",
+            "fr_left_band_power_bass_60_250hz",
+            "tf_morlet_mid_3000hz_median",
+            "tf_morlet_energy_side_mean",
+            "tf_morlet_mid_16hz_mean",
+            "tf_stft_rolloff85_mid_iqr",
+            "tf_stft_flux_side_mean",
+            "fr_right_peak_2_hz",
+            "tf_morlet_side_3000hz_mean",
+            "st_inter_channel_difference_rms",
+            "md_env_slope_abs_mono_iqr",
+            "tf_morlet_side_350hz_iqr",
+            "tf_morlet_side_40hz_iqr",
+            "tf_stft_bandwidth_mid_median",
+            "md_env_mono_iqr",
+            "tf_morlet_side_120hz_iqr",
+            "fr_left_band_power_low_mid_250_500hz",
+            "tf_stft_centroid_mid_median",
+            "fr_right_peak_3_power",
+            "fr_right_peak_3_hz",
+            "fr_right_band_power_high_mid_2000_4000hz",
+            "tf_stft_rolloff85_mid_median",
+            "tf_morlet_mid_3000hz_iqr",
+            "tf_stft_flux_mid_mean",
+            "tf_morlet_energy_mid_iqr",
+            "md_env_mono_std",
+            "tf_morlet_mid_40hz_iqr",
+            "tf_morlet_energy_side_iqr",
+            "tf_stft_flux_mid_iqr",
+            "md_depth_cv_mono",
+            "tf_morlet_mid_120hz_mean",
+            "fr_left_peak_2_hz",
+            "fr_right_band_power_bass_60_250hz",
+            "tf_morlet_side_350hz_std",
+            "st_energy_difference_db",
+            "tf_morlet_mid_16hz_iqr",
+            "fr_right_peak_2_power",
+            "tf_morlet_mid_40hz_mean",
+            "tf_morlet_energy_mid_mean",
+            "tf_stft_bandwidth_mid_std",
+            "tf_stft_centroid_mid_mean",
+            "tf_morlet_mid_1000hz_median",
+            "fr_left_band_power_presence_4000_6000hz",
+            "tf_stft_centroid_side_std",
+            "tf_morlet_side_3000hz_iqr",
+            "tf_morlet_side_1000hz_iqr",
+            "fr_left_peak_3_hz",
+            "fr_right_band_power_mid_500_2000hz",
+            "tf_morlet_energy_side_std",
+            "md_env_slope_abs_mono_mean",
+            "tf_stft_rolloff85_mid_std",
+            "md_env_mono_mean",
+            "tf_morlet_side_350hz_median",
+            "fr_left_band_power_high_mid_2000_4000hz",
+            "st_inter_channel_difference_mean_abs"
+        ],
+        "ranking": [
+            {
+                "feature": "fr_left_peak_1_power",
+                "mean_abs_shap": 0.8952084183692932
+            },
+            {
+                "feature": "md_periodicity_dominant_hz",
+                "mean_abs_shap": 0.6449247598648071
+            },
+            {
+                "feature": "fr_right_peak_1_power",
+                "mean_abs_shap": 0.5402335524559021
+            },
+            {
+                "feature": "tf_stft_flux_mid_std",
+                "mean_abs_shap": 0.46397870779037476
+            },
+            {
+                "feature": "st_mean_coherence",
+                "mean_abs_shap": 0.43926548957824707
+            },
+            {
+                "feature": "md_crest_factor_mono",
+                "mean_abs_shap": 0.3955608308315277
+            },
+            {
+                "feature": "tf_stft_bandwidth_side_median",
+                "mean_abs_shap": 0.3471773862838745
+            },
+            {
+                "feature": "tf_morlet_side_120hz_median",
+                "mean_abs_shap": 0.3310101330280304
+            },
+            {
+                "feature": "tf_morlet_side_8hz_mean",
+                "mean_abs_shap": 0.3246018588542938
+            },
+            {
+                "feature": "tf_stft_flux_side_std",
+                "mean_abs_shap": 0.3129897713661194
+            },
+            {
+                "feature": "tf_morlet_side_8hz_median",
+                "mean_abs_shap": 0.29498517513275146
+            },
+            {
+                "feature": "tf_morlet_mid_350hz_median",
+                "mean_abs_shap": 0.28902214765548706
+            },
+            {
+                "feature": "tf_morlet_side_8hz_std",
+                "mean_abs_shap": 0.2360464632511139
+            },
+            {
+                "feature": "fr_left_band_power_brilliance_6000_20000hz",
+                "mean_abs_shap": 0.22608786821365356
+            },
+            {
+                "feature": "md_periodicity_mean_pos",
+                "mean_abs_shap": 0.20098371803760529
+            },
+            {
+                "feature": "fr_inter_channel_dominant_peak_difference_hz",
+                "mean_abs_shap": 0.20073539018630981
+            },
+            {
+                "feature": "tf_stft_flux_mid_median",
+                "mean_abs_shap": 0.1948893666267395
+            },
+            {
+                "feature": "tf_stft_rolloff85_mid_mean",
+                "mean_abs_shap": 0.19240273535251617
+            },
+            {
+                "feature": "tf_morlet_mid_16hz_median",
+                "mean_abs_shap": 0.18948465585708618
+            },
+            {
+                "feature": "tf_morlet_side_120hz_mean",
+                "mean_abs_shap": 0.17619121074676514
+            },
+            {
+                "feature": "tf_morlet_side_3000hz_std",
+                "mean_abs_shap": 0.17591306567192078
+            },
+            {
+                "feature": "tf_stft_flux_side_median",
+                "mean_abs_shap": 0.16725654900074005
+            },
+            {
+                "feature": "tf_morlet_side_40hz_mean",
+                "mean_abs_shap": 0.15666747093200684
+            },
+            {
+                "feature": "tf_morlet_mid_40hz_std",
+                "mean_abs_shap": 0.1510176807641983
+            },
+            {
+                "feature": "md_periodicity_peak_corr",
+                "mean_abs_shap": 0.13596569001674652
+            },
+            {
+                "feature": "tf_morlet_mid_8hz_median",
+                "mean_abs_shap": 0.13110941648483276
+            },
+            {
+                "feature": "tf_morlet_mid_8hz_mean",
+                "mean_abs_shap": 0.13005010783672333
+            },
+            {
+                "feature": "tf_morlet_side_8hz_iqr",
+                "mean_abs_shap": 0.12958075106143951
+            },
+            {
+                "feature": "tf_morlet_side_1000hz_std",
+                "mean_abs_shap": 0.12685401737689972
+            },
+            {
+                "feature": "tf_morlet_energy_side_median",
+                "mean_abs_shap": 0.12648507952690125
+            },
+            {
+                "feature": "tf_morlet_side_16hz_mean",
+                "mean_abs_shap": 0.12641380727291107
+            },
+            {
+                "feature": "fr_right_band_power_brilliance_6000_20000hz",
+                "mean_abs_shap": 0.12472961843013763
+            },
+            {
+                "feature": "tf_stft_centroid_side_mean",
+                "mean_abs_shap": 0.11713392287492752
+            },
+            {
+                "feature": "fr_left_band_power_sub_bass_20_60hz",
+                "mean_abs_shap": 0.11643551290035248
+            },
+            {
+                "feature": "tf_morlet_side_40hz_median",
+                "mean_abs_shap": 0.11633580178022385
+            },
+            {
+                "feature": "tf_morlet_energy_mid_std",
+                "mean_abs_shap": 0.11598601192235947
+            },
+            {
+                "feature": "md_depth_minmax_mono",
+                "mean_abs_shap": 0.10938653349876404
+            },
+            {
+                "feature": "tf_morlet_side_16hz_median",
+                "mean_abs_shap": 0.10874182730913162
+            },
+            {
+                "feature": "tf_morlet_side_40hz_std",
+                "mean_abs_shap": 0.10779527574777603
+            },
+            {
+                "feature": "tf_morlet_side_120hz_std",
+                "mean_abs_shap": 0.10709840059280396
+            },
+            {
+                "feature": "fr_right_peak_1_hz",
+                "mean_abs_shap": 0.10641457885503769
+            },
+            {
+                "feature": "st_right_energy",
+                "mean_abs_shap": 0.10613127797842026
+            },
+            {
+                "feature": "tf_morlet_side_3000hz_median",
+                "mean_abs_shap": 0.10285620391368866
+            },
+            {
+                "feature": "tf_morlet_side_16hz_std",
+                "mean_abs_shap": 0.09660322219133377
+            },
+            {
+                "feature": "tf_morlet_mid_120hz_std",
+                "mean_abs_shap": 0.0963563472032547
+            },
+            {
+                "feature": "tf_morlet_mid_40hz_median",
+                "mean_abs_shap": 0.09452775865793228
+            },
+            {
+                "feature": "tf_stft_bandwidth_side_std",
+                "mean_abs_shap": 0.09396273642778397
+            },
+            {
+                "feature": "tf_morlet_mid_120hz_median",
+                "mean_abs_shap": 0.09200296550989151
+            },
+            {
+                "feature": "tf_morlet_mid_8hz_std",
+                "mean_abs_shap": 0.0868791788816452
+            },
+            {
+                "feature": "tf_morlet_mid_1000hz_std",
+                "mean_abs_shap": 0.08525615185499191
+            },
+            {
+                "feature": "tf_morlet_mid_1000hz_iqr",
+                "mean_abs_shap": 0.08499312400817871
+            },
+            {
+                "feature": "tf_stft_bandwidth_side_iqr",
+                "mean_abs_shap": 0.08481088280677795
+            },
+            {
+                "feature": "tf_stft_bandwidth_side_mean",
+                "mean_abs_shap": 0.08436089754104614
+            },
+            {
+                "feature": "tf_stft_centroid_side_median",
+                "mean_abs_shap": 0.08166719973087311
+            },
+            {
+                "feature": "tf_morlet_mid_3000hz_std",
+                "mean_abs_shap": 0.08147825300693512
+            },
+            {
+                "feature": "fr_right_band_power_sub_bass_20_60hz",
+                "mean_abs_shap": 0.0814501941204071
+            },
+            {
+                "feature": "tf_morlet_mid_120hz_iqr",
+                "mean_abs_shap": 0.08045405149459839
+            },
+            {
+                "feature": "tf_stft_bandwidth_mid_mean",
+                "mean_abs_shap": 0.08035356551408768
+            },
+            {
+                "feature": "tf_morlet_side_16hz_iqr",
+                "mean_abs_shap": 0.0756353959441185
+            },
+            {
+                "feature": "md_env_mono_median",
+                "mean_abs_shap": 0.07515136152505875
+            },
+            {
+                "feature": "tf_morlet_mid_350hz_iqr",
+                "mean_abs_shap": 0.07364936918020248
+            },
+            {
+                "feature": "md_depth_diff_lr",
+                "mean_abs_shap": 0.07292798906564713
+            },
+            {
+                "feature": "tf_stft_centroid_mid_std",
+                "mean_abs_shap": 0.07111302763223648
+            },
+            {
+                "feature": "tf_stft_flux_side_iqr",
+                "mean_abs_shap": 0.06994296610355377
+            },
+            {
+                "feature": "tf_morlet_mid_8hz_iqr",
+                "mean_abs_shap": 0.06775198131799698
+            },
+            {
+                "feature": "fr_left_band_power_mid_500_2000hz",
+                "mean_abs_shap": 0.06773405522108078
+            },
+            {
+                "feature": "tf_morlet_mid_16hz_std",
+                "mean_abs_shap": 0.06704358011484146
+            },
+            {
+                "feature": "st_time_correlation",
+                "mean_abs_shap": 0.06613991409540176
+            },
+            {
+                "feature": "md_env_slope_abs_mono_std",
+                "mean_abs_shap": 0.06610778719186783
+            },
+            {
+                "feature": "st_left_energy",
+                "mean_abs_shap": 0.06483011692762375
+            },
+            {
+                "feature": "md_env_slope_abs_mono_median",
+                "mean_abs_shap": 0.06279721111059189
+            },
+            {
+                "feature": "fr_left_peak_1_hz",
+                "mean_abs_shap": 0.06257911026477814
+            },
+            {
+                "feature": "fr_left_peak_3_power",
+                "mean_abs_shap": 0.061940573155879974
+            },
+            {
+                "feature": "fr_left_band_power_bass_60_250hz",
+                "mean_abs_shap": 0.06105406582355499
+            },
+            {
+                "feature": "tf_morlet_mid_3000hz_median",
+                "mean_abs_shap": 0.0598430372774601
+            },
+            {
+                "feature": "tf_morlet_energy_side_mean",
+                "mean_abs_shap": 0.056430645287036896
+            },
+            {
+                "feature": "tf_morlet_mid_16hz_mean",
+                "mean_abs_shap": 0.05604444444179535
+            },
+            {
+                "feature": "tf_stft_rolloff85_mid_iqr",
+                "mean_abs_shap": 0.053906626999378204
+            },
+            {
+                "feature": "tf_stft_flux_side_mean",
+                "mean_abs_shap": 0.05308546498417854
+            },
+            {
+                "feature": "fr_right_peak_2_hz",
+                "mean_abs_shap": 0.0523834228515625
+            },
+            {
+                "feature": "tf_morlet_side_3000hz_mean",
+                "mean_abs_shap": 0.0513777919113636
+            },
+            {
+                "feature": "st_inter_channel_difference_rms",
+                "mean_abs_shap": 0.050066567957401276
+            },
+            {
+                "feature": "md_env_slope_abs_mono_iqr",
+                "mean_abs_shap": 0.04993429407477379
+            },
+            {
+                "feature": "tf_morlet_side_350hz_iqr",
+                "mean_abs_shap": 0.0479825958609581
+            },
+            {
+                "feature": "tf_morlet_side_40hz_iqr",
+                "mean_abs_shap": 0.047927867621183395
+            },
+            {
+                "feature": "tf_stft_bandwidth_mid_median",
+                "mean_abs_shap": 0.047703083604574203
+            },
+            {
+                "feature": "md_env_mono_iqr",
+                "mean_abs_shap": 0.04647461697459221
+            },
+            {
+                "feature": "tf_morlet_side_120hz_iqr",
+                "mean_abs_shap": 0.04611146077513695
+            },
+            {
+                "feature": "fr_left_band_power_low_mid_250_500hz",
+                "mean_abs_shap": 0.04339911788702011
+            },
+            {
+                "feature": "tf_stft_centroid_mid_median",
+                "mean_abs_shap": 0.04306088015437126
+            },
+            {
+                "feature": "fr_right_peak_3_power",
+                "mean_abs_shap": 0.041971396654844284
+            },
+            {
+                "feature": "fr_right_peak_3_hz",
+                "mean_abs_shap": 0.04123423993587494
+            },
+            {
+                "feature": "fr_right_band_power_high_mid_2000_4000hz",
+                "mean_abs_shap": 0.041221048682928085
+            },
+            {
+                "feature": "tf_stft_rolloff85_mid_median",
+                "mean_abs_shap": 0.03948783874511719
+            },
+            {
+                "feature": "tf_morlet_mid_3000hz_iqr",
+                "mean_abs_shap": 0.03823499381542206
+            },
+            {
+                "feature": "tf_stft_flux_mid_mean",
+                "mean_abs_shap": 0.0364261195063591
+            },
+            {
+                "feature": "tf_morlet_energy_mid_iqr",
+                "mean_abs_shap": 0.03583410754799843
+            },
+            {
+                "feature": "md_env_mono_std",
+                "mean_abs_shap": 0.03559055179357529
+            },
+            {
+                "feature": "tf_morlet_mid_40hz_iqr",
+                "mean_abs_shap": 0.03425176814198494
+            },
+            {
+                "feature": "tf_morlet_energy_side_iqr",
+                "mean_abs_shap": 0.03399689868092537
+            },
+            {
+                "feature": "tf_stft_flux_mid_iqr",
+                "mean_abs_shap": 0.032948218286037445
+            },
+            {
+                "feature": "md_depth_cv_mono",
+                "mean_abs_shap": 0.03149586543440819
+            },
+            {
+                "feature": "tf_morlet_mid_120hz_mean",
+                "mean_abs_shap": 0.03142648562788963
+            },
+            {
+                "feature": "fr_left_peak_2_hz",
+                "mean_abs_shap": 0.031241877004504204
+            },
+            {
+                "feature": "fr_right_band_power_bass_60_250hz",
+                "mean_abs_shap": 0.030738264322280884
+            },
+            {
+                "feature": "tf_morlet_side_350hz_std",
+                "mean_abs_shap": 0.030360274016857147
+            },
+            {
+                "feature": "st_energy_difference_db",
+                "mean_abs_shap": 0.029607631266117096
+            },
+            {
+                "feature": "tf_morlet_mid_16hz_iqr",
+                "mean_abs_shap": 0.02828865312039852
+            },
+            {
+                "feature": "fr_right_peak_2_power",
+                "mean_abs_shap": 0.028162308037281036
+            },
+            {
+                "feature": "tf_morlet_mid_40hz_mean",
+                "mean_abs_shap": 0.02674674801528454
+            },
+            {
+                "feature": "tf_morlet_energy_mid_mean",
+                "mean_abs_shap": 0.02609347365796566
+            },
+            {
+                "feature": "tf_stft_bandwidth_mid_std",
+                "mean_abs_shap": 0.025134826079010963
+            },
+            {
+                "feature": "tf_stft_centroid_mid_mean",
+                "mean_abs_shap": 0.02462594211101532
+            },
+            {
+                "feature": "tf_morlet_mid_1000hz_median",
+                "mean_abs_shap": 0.02401130087673664
+            },
+            {
+                "feature": "fr_left_band_power_presence_4000_6000hz",
+                "mean_abs_shap": 0.023844262585043907
+            },
+            {
+                "feature": "tf_stft_centroid_side_std",
+                "mean_abs_shap": 0.02349291741847992
+            },
+            {
+                "feature": "tf_morlet_side_3000hz_iqr",
+                "mean_abs_shap": 0.02300775609910488
+            },
+            {
+                "feature": "tf_morlet_side_1000hz_iqr",
+                "mean_abs_shap": 0.022970199584960938
+            },
+            {
+                "feature": "fr_left_peak_3_hz",
+                "mean_abs_shap": 0.02275264821946621
+            },
+            {
+                "feature": "fr_right_band_power_mid_500_2000hz",
+                "mean_abs_shap": 0.02194318361580372
+            },
+            {
+                "feature": "tf_morlet_energy_side_std",
+                "mean_abs_shap": 0.021561671048402786
+            },
+            {
+                "feature": "md_env_slope_abs_mono_mean",
+                "mean_abs_shap": 0.021448716521263123
+            },
+            {
+                "feature": "tf_stft_rolloff85_mid_std",
+                "mean_abs_shap": 0.021284988150000572
+            },
+            {
+                "feature": "md_env_mono_mean",
+                "mean_abs_shap": 0.020315205678343773
+            },
+            {
+                "feature": "tf_morlet_side_350hz_median",
+                "mean_abs_shap": 0.019590135663747787
+            },
+            {
+                "feature": "fr_left_band_power_high_mid_2000_4000hz",
+                "mean_abs_shap": 0.01954515278339386
+            },
+            {
+                "feature": "st_inter_channel_difference_mean_abs",
+                "mean_abs_shap": 0.01872457191348076
+            },
+            {
+                "feature": "tf_morlet_energy_mid_median",
+                "mean_abs_shap": 0.01847495697438717
+            },
+            {
+                "feature": "fr_left_peak_2_power",
+                "mean_abs_shap": 0.018304642289876938
+            },
+            {
+                "feature": "tf_morlet_mid_350hz_std",
+                "mean_abs_shap": 0.01791313849389553
+            },
+            {
+                "feature": "tf_morlet_side_1000hz_median",
+                "mean_abs_shap": 0.017543818801641464
+            },
+            {
+                "feature": "tf_morlet_side_1000hz_mean",
+                "mean_abs_shap": 0.01636520028114319
+            },
+            {
+                "feature": "tf_stft_centroid_side_iqr",
+                "mean_abs_shap": 0.016328873112797737
+            },
+            {
+                "feature": "tf_stft_bandwidth_mid_iqr",
+                "mean_abs_shap": 0.01620902121067047
+            },
+            {
+                "feature": "fr_right_band_power_low_mid_250_500hz",
+                "mean_abs_shap": 0.016130302101373672
+            },
+            {
+                "feature": "fr_right_band_power_presence_4000_6000hz",
+                "mean_abs_shap": 0.01588234305381775
+            },
+            {
+                "feature": "tf_morlet_mid_350hz_mean",
+                "mean_abs_shap": 0.015417328104376793
+            },
+            {
+                "feature": "tf_morlet_mid_3000hz_mean",
+                "mean_abs_shap": 0.012263989076018333
+            },
+            {
+                "feature": "tf_morlet_mid_1000hz_mean",
+                "mean_abs_shap": 0.009841546416282654
+            },
+            {
+                "feature": "tf_stft_centroid_mid_iqr",
+                "mean_abs_shap": 0.008617493323981762
+            },
+            {
+                "feature": "tf_morlet_side_350hz_mean",
+                "mean_abs_shap": 0.00730668380856514
+            }
+        ]
+    },
+    "rfe_selection": {
+        "estimator": "XGBClassifier",
+        "selected_features": [
+            "st_inter_channel_difference_rms",
+            "st_inter_channel_difference_mean_abs",
+            "st_time_correlation",
+            "st_mean_coherence",
+            "st_left_energy",
+            "st_right_energy",
+            "fr_left_peak_1_hz",
+            "fr_left_peak_1_power",
+            "fr_left_peak_2_hz",
+            "fr_left_peak_2_power",
+            "fr_left_peak_3_power",
+            "fr_right_peak_1_hz",
+            "fr_right_peak_1_power",
+            "fr_right_peak_2_hz",
+            "fr_right_peak_2_power",
+            "fr_inter_channel_dominant_peak_difference_hz",
+            "fr_left_band_power_sub_bass_20_60hz",
+            "fr_left_band_power_bass_60_250hz",
+            "fr_left_band_power_low_mid_250_500hz",
+            "fr_left_band_power_mid_500_2000hz",
+            "fr_left_band_power_high_mid_2000_4000hz",
+            "fr_left_band_power_presence_4000_6000hz",
+            "fr_left_band_power_brilliance_6000_20000hz",
+            "fr_right_band_power_sub_bass_20_60hz",
+            "fr_right_band_power_bass_60_250hz",
+            "fr_right_band_power_low_mid_250_500hz",
+            "fr_right_band_power_mid_500_2000hz",
+            "fr_right_band_power_high_mid_2000_4000hz",
+            "fr_right_band_power_presence_4000_6000hz",
+            "fr_right_band_power_brilliance_6000_20000hz",
+            "tf_stft_centroid_mid_mean",
+            "tf_stft_centroid_mid_std",
+            "tf_stft_centroid_mid_median",
+            "tf_stft_bandwidth_mid_mean",
+            "tf_stft_bandwidth_mid_median",
+            "tf_stft_rolloff85_mid_mean",
+            "tf_stft_rolloff85_mid_std",
+            "tf_stft_rolloff85_mid_median",
+            "tf_stft_rolloff85_mid_iqr",
+            "tf_stft_flux_mid_mean",
+            "tf_stft_flux_mid_std",
+            "tf_stft_flux_mid_median",
+            "tf_stft_flux_mid_iqr",
+            "tf_stft_centroid_side_mean",
+            "tf_stft_centroid_side_median",
+            "tf_stft_bandwidth_side_mean",
+            "tf_stft_bandwidth_side_std",
+            "tf_stft_bandwidth_side_median",
+            "tf_stft_bandwidth_side_iqr",
+            "tf_stft_flux_side_mean",
+            "tf_stft_flux_side_std",
+            "tf_stft_flux_side_median",
+            "tf_stft_flux_side_iqr",
+            "tf_morlet_energy_mid_std",
+            "tf_morlet_energy_mid_iqr",
+            "tf_morlet_energy_side_mean",
+            "tf_morlet_energy_side_std",
+            "tf_morlet_energy_side_median",
+            "tf_morlet_energy_side_iqr",
+            "tf_morlet_mid_8hz_mean",
+            "tf_morlet_mid_8hz_std",
+            "tf_morlet_mid_8hz_median",
+            "tf_morlet_mid_8hz_iqr",
+            "tf_morlet_side_8hz_mean",
+            "tf_morlet_side_8hz_std",
+            "tf_morlet_side_8hz_median",
+            "tf_morlet_side_8hz_iqr",
+            "tf_morlet_mid_16hz_mean",
+            "tf_morlet_mid_16hz_std",
+            "tf_morlet_mid_16hz_median",
+            "tf_morlet_mid_16hz_iqr",
+            "tf_morlet_side_16hz_mean",
+            "tf_morlet_side_16hz_std",
+            "tf_morlet_side_16hz_median",
+            "tf_morlet_side_16hz_iqr",
+            "tf_morlet_mid_40hz_mean",
+            "tf_morlet_mid_40hz_std",
+            "tf_morlet_mid_40hz_median",
+            "tf_morlet_mid_40hz_iqr",
+            "tf_morlet_side_40hz_mean",
+            "tf_morlet_side_40hz_std",
+            "tf_morlet_side_40hz_median",
+            "tf_morlet_side_40hz_iqr",
+            "tf_morlet_mid_120hz_mean",
+            "tf_morlet_mid_120hz_std",
+            "tf_morlet_mid_120hz_median",
+            "tf_morlet_mid_120hz_iqr",
+            "tf_morlet_side_120hz_mean",
+            "tf_morlet_side_120hz_std",
+            "tf_morlet_side_120hz_median",
+            "tf_morlet_side_120hz_iqr",
+            "tf_morlet_mid_350hz_std",
+            "tf_morlet_mid_350hz_median",
+            "tf_morlet_mid_350hz_iqr",
+            "tf_morlet_side_350hz_std",
+            "tf_morlet_side_350hz_median",
+            "tf_morlet_side_350hz_iqr",
+            "tf_morlet_mid_1000hz_std",
+            "tf_morlet_mid_1000hz_median",
+            "tf_morlet_mid_1000hz_iqr",
+            "tf_morlet_side_1000hz_mean",
+            "tf_morlet_side_1000hz_std",
+            "tf_morlet_side_1000hz_median",
+            "tf_morlet_side_1000hz_iqr",
+            "tf_morlet_mid_3000hz_mean",
+            "tf_morlet_mid_3000hz_std",
+            "tf_morlet_mid_3000hz_median",
+            "tf_morlet_mid_3000hz_iqr",
+            "tf_morlet_side_3000hz_mean",
+            "tf_morlet_side_3000hz_std",
+            "tf_morlet_side_3000hz_median",
+            "tf_morlet_side_3000hz_iqr",
+            "md_env_mono_mean",
+            "md_env_mono_std",
+            "md_env_mono_median",
+            "md_env_mono_iqr",
+            "md_env_slope_abs_mono_mean",
+            "md_env_slope_abs_mono_std",
+            "md_env_slope_abs_mono_median",
+            "md_env_slope_abs_mono_iqr",
+            "md_depth_cv_mono",
+            "md_depth_minmax_mono",
+            "md_crest_factor_mono",
+            "md_depth_diff_lr",
+            "md_periodicity_peak_corr",
+            "md_periodicity_dominant_hz",
+            "md_periodicity_mean_pos"
+        ]
+    }
+}
