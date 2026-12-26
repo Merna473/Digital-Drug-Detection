@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import argparse
 import json
 import time
@@ -16,7 +14,22 @@ DECISION_THRESHOLD = 0.5
 FEATURE_PREFIXES = ("st_", "fr_", "tf_", "md_")
 EXPECTED_FEATURE_COUNT = 141
 
+IMPORTANCE_COLS = (
+    "gain_importance",
+    "importance",
+    "gain",
+    "total_gain",
+    "mean_importance",
+    "importance_mean",
+    "permutation_importance_mean",
+    "shap_mean_abs",
+    "score",
+    "weight",
+)
+FEATURE_NAME_COLS = ("feature", "feature_name", "column", "name")
+
 STAGE6_DIR = Path("outputs/stage_06_feature_selection_xgboost")
+PHASE2_DIR = STAGE6_DIR / "phase_2_importance"
 PHASE3_DIR = STAGE6_DIR / "phase_3_selection"
 PERSON_A_DIR = PHASE3_DIR / "person_a"
 PERSON_B_DIR = PHASE3_DIR / "person_b"
@@ -41,6 +54,17 @@ def resolve_project_root(project_root: str | Path | None = None) -> Path:
     raise FileNotFoundError("Could not locate project root. Pass --project-root.")
 
 
+def _dedupe_preserve_order(features: list[str]) -> list[str]:
+    seen: set[str] = set()
+    cleaned: list[str] = []
+    for f in features:
+        s = str(f)
+        if s not in seen:
+            seen.add(s)
+            cleaned.append(s)
+    return cleaned
+
+
 def _validate_features(features: list[str], label: str, fold: int) -> list[str]:
     cleaned = [str(f) for f in features]
     if len(cleaned) != len(set(cleaned)):
@@ -49,6 +73,31 @@ def _validate_features(features: list[str], label: str, fold: int) -> list[str]:
     if bad:
         raise ValueError(f"Fold {fold} ({label}): invalid prefixes {bad[:10]}.")
     return cleaned
+
+
+def _load_importance_map(phase2_dir: Path, fold: int) -> dict[str, float]:
+    candidates = [
+        phase2_dir / f"importance_fold_{fold}.parquet",
+        phase2_dir / "person_a" / f"importance_person_a_fold_{fold}.parquet",
+        phase2_dir / "person_b" / f"importance_fold_{fold}_person_b.parquet",
+    ]
+    scores: dict[str, list[float]] = {}
+
+    for path in candidates:
+        if not path.is_file():
+            continue
+        df = pd.read_parquet(path)
+        if "fold" in df.columns:
+            df = df[df["fold"] == fold]
+        feat_col = next((c for c in FEATURE_NAME_COLS if c in df.columns), None)
+        score_col = next((c for c in IMPORTANCE_COLS if c in df.columns), None)
+        if feat_col is None or score_col is None:
+            continue
+        for feat, val in zip(df[feat_col], df[score_col]):
+            if pd.notna(feat) and pd.notna(val):
+                scores.setdefault(str(feat), []).append(float(val))
+
+    return {feat: float(np.mean(vals)) for feat, vals in scores.items()}
 
 
 def _load_person_a_fold(person_a_dir: Path, fold: int) -> dict[str, Any]:
@@ -73,7 +122,7 @@ def _load_person_a_fold(person_a_dir: Path, fold: int) -> dict[str, Any]:
     )
     combined = payload.get("selected_features")
     if combined is None:
-        combined = list(dict.fromkeys(imp_feats + perm_feats))
+        combined = _dedupe_preserve_order(imp_feats + perm_feats)
     combined = _validate_features(combined, "person_a_combined", fold)
 
     return {
@@ -109,7 +158,7 @@ def _load_person_b_fold(person_b_dir: Path, fold: int) -> dict[str, Any]:
         "person_b_rfe",
         fold,
     )
-    combined = list(dict.fromkeys(shap_feats + rfe_feats))
+    combined = _dedupe_preserve_order(shap_feats + rfe_feats)
 
     return {
         "path": str(path),
@@ -142,9 +191,11 @@ def run_merge_phase3_selection(
     project_root: str | Path | None = None,
     min_votes: int = 2,
     fallback_to_union_if_empty: bool = True,
+    rank_by_importance: bool = True,
 ) -> dict[str, Any]:
     started = time.perf_counter()
     root = resolve_project_root(project_root)
+    phase2_dir = root / PHASE2_DIR
     phase3_dir = root / PHASE3_DIR
     person_a_dir = root / PERSON_A_DIR
     person_b_dir = root / PERSON_B_DIR
@@ -166,16 +217,16 @@ def run_merge_phase3_selection(
         }
         all_features = sorted(set().union(*sources.values()))
 
-        ordered_union = list(
-            dict.fromkeys(a["combined"] + b["combined"])
-        )
+        ordered_union = _dedupe_preserve_order(a["combined"] + b["combined"])
         set_a = set(a["combined"])
         set_b = set(b["combined"])
         intersection = [f for f in ordered_union if f in (set_a & set_b)]
 
+        vote_counts: dict[str, int] = {}
         vote_rows = []
         for feat in all_features:
             votes = sum(1 for s in sources.values() if feat in s)
+            vote_counts[feat] = votes
             in_a = feat in set_a
             in_b = feat in set_b
             vote_rows.append(
@@ -193,26 +244,41 @@ def run_merge_phase3_selection(
                 }
             )
 
-        votes_df = pd.DataFrame(vote_rows).sort_values(
+        imp_map = _load_importance_map(phase2_dir, fold) if rank_by_importance else {}
+        if rank_by_importance and imp_map:
+            ordering_method = "votes_then_phase2_importance"
+            rank_key = lambda f: (-vote_counts.get(f, 0), -imp_map.get(f, -np.inf), f)
+        elif rank_by_importance:
+            ordering_method = "votes_then_union_order_fallback"
+            union_pos = {f: idx for idx, f in enumerate(ordered_union)}
+            rank_key = lambda f: (-vote_counts.get(f, 0), union_pos.get(f, len(union_pos)), f)
+        else:
+            ordering_method = "union_order"
+            union_pos = {f: idx for idx, f in enumerate(ordered_union)}
+            rank_key = lambda f: (union_pos.get(f, len(union_pos)), f)
+
+        votes_df = pd.DataFrame(vote_rows)
+        if imp_map:
+            votes_df["phase2_importance"] = votes_df["feature"].map(
+                lambda f: imp_map.get(f, np.nan)
+            )
+        votes_df = votes_df.sort_values(
             ["votes", "in_person_a", "in_person_b", "feature"],
             ascending=[False, False, False, True],
             kind="mergesort",
         ).reset_index(drop=True)
 
-        consensus = [
-            row["feature"]
-            for row in vote_rows
-            if int(row["votes"]) >= min_votes
-        ]
+        consensus = [f for f in all_features if vote_counts[f] >= min_votes]
         used_fallback = False
         if not consensus and fallback_to_union_if_empty:
-            consensus = ordered_union
+            consensus = list(ordered_union)
             used_fallback = True
 
-        # Preserve deterministic order from ordered_union
-        consensus_set = set(consensus)
-        consensus = [f for f in ordered_union if f in consensus_set]
+        consensus = _dedupe_preserve_order(sorted(consensus, key=rank_key))
+        intersection = _dedupe_preserve_order(sorted(intersection, key=rank_key))
+        ordered_union = _dedupe_preserve_order(sorted(ordered_union, key=rank_key))
 
+        consensus_set = set(consensus)
         votes_df["selected_consensus"] = votes_df["feature"].isin(consensus_set)
         votes_df.to_parquet(phase3_dir / f"merged_selection_fold_{fold}.parquet", index=False)
 
@@ -224,6 +290,7 @@ def run_merge_phase3_selection(
             "positive_label": POSITIVE_LABEL,
             "decision_threshold": DECISION_THRESHOLD,
             "min_votes": min_votes,
+            "ordering_method": ordering_method,
             "used_union_fallback": used_fallback,
             "person_a_count": len(set_a),
             "person_b_count": len(set_b),
@@ -257,12 +324,13 @@ def run_merge_phase3_selection(
             "union_count": len(ordered_union),
             "consensus_count": len(consensus),
             "jaccard_a_vs_b": jaccard_ab,
+            "ordering_method": ordering_method,
             "used_union_fallback": used_fallback,
         }
         print(
             f"[Phase 3 - Merge] Fold {fold}: A={len(set_a)}, B={len(set_b)}, "
             f"inter={len(intersection)}, consensus={len(consensus)}, "
-            f"union={len(ordered_union)}, jaccard(A,B)={jaccard_ab:.4f}",
+            f"union={len(ordered_union)}, jaccard(A,B)={jaccard_ab:.4f}, order={ordering_method}",
             flush=True,
         )
 
@@ -292,12 +360,18 @@ def main() -> None:
     parser.add_argument("--project-root", type=str, default=None)
     parser.add_argument("--min-votes", type=int, default=2)
     parser.add_argument("--no-union-fallback", action="store_true")
+    parser.add_argument(
+        "--no-importance-ranking",
+        action="store_true",
+        help="Disable Phase 2 importance tie-breaking and keep union order.",
+    )
     args = parser.parse_args()
 
     run_merge_phase3_selection(
         project_root=args.project_root,
         min_votes=args.min_votes,
         fallback_to_union_if_empty=not args.no_union_fallback,
+        rank_by_importance=not args.no_importance_ranking,
     )
 
 
