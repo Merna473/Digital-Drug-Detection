@@ -1,0 +1,33 @@
+{
+    "status": "ok",
+    "conflict_policy": "prefer_a",
+    "person_a_rows": 105,
+    "person_b_rows": 105,
+    "overlap_rows": 0,
+    "merged_rows": 210,
+    "summary_rows": 42,
+    "best_experiment": {
+        "feature_set": "consensus",
+        "experiment_id": "P4TOP80",
+        "requested_k": 80,
+        "folds_count": 5,
+        "actual_k_mean": 80.0,
+        "truncated_folds": 0,
+        "accuracy_mean": 0.9434566353912835,
+        "accuracy_std": 0.021039964480936868,
+        "balanced_accuracy_mean": 0.9372702911827018,
+        "balanced_accuracy_std": 0.024318953524415206,
+        "macro_f1_mean": 0.9355202097731645,
+        "macro_f1_std": 0.0219395963685866,
+        "dd_precision_mean": 0.9575283235073545,
+        "dd_precision_std": 0.02947297143891609,
+        "dd_recall_mean": 0.9585680697567529,
+        "dd_recall_std": 0.014295336878105936,
+        "roc_auc_mean": 0.9855531970674708,
+        "roc_auc_std": 0.007066281758360998,
+        "pr_auc_mean": 0.9930714955731912,
+        "pr_auc_std": 0.004520979673627113
+    },
+    "elapsed_seconds": 0.15,
+    "output_dir": "D:\\Digital-Drug-Detection\\Digital-Drug-Detection\\outputs\\stage_06_feature_selection_xgboost\\phase_4_selected_exp\\merged"
+}
