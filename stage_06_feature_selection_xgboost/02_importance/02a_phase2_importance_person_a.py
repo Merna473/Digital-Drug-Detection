@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 import time
 from pathlib import Path
@@ -11,16 +12,13 @@ from sklearn.inspection import permutation_importance
 from sklearn.model_selection import StratifiedGroupKFold
 from xgboost import XGBClassifier
 
-try:
-    import shap  # type: ignore
-except ImportError:  # pragma: no cover
-    shap = None
-
 N_SPLITS = 5
 RANDOM_SEED = 42
 POSITIVE_LABEL = "DD"
 DECISION_THRESHOLD = 0.5
 FEATURE_PREFIXES = ("st_", "fr_", "tf_", "md_")
+EXPECTED_FEATURE_COUNT = 141
+MODEL_NAME = "xgboost"
 
 REQUIRED_SCHEMA_KEYS = (
     "segment_path",
@@ -39,11 +37,14 @@ XGBOOST_BASE_PARAMS: dict[str, Any] = {
     "learning_rate": 0.05,
     "subsample": 0.8,
     "colsample_bytree": 0.8,
+    "objective": "binary:logistic",
     "tree_method": "hist",
     "eval_metric": "logloss",
     "random_state": RANDOM_SEED,
     "n_jobs": -1,
 }
+
+FEATURES_RELATIVE_PATH = Path("data/processed/features/features_merged.parquet")
 
 
 def resolve_project_root(project_root: str | Path | None = None) -> Path:
@@ -55,15 +56,28 @@ def resolve_project_root(project_root: str | Path | None = None) -> Path:
 
     here = Path(__file__).resolve()
     for candidate in (here.parent, *here.parents):
-        if (candidate / "outputs" / "stage_06_feature_selection_xgboost").is_dir():
+        if (candidate / FEATURES_RELATIVE_PATH).is_file() or (
+            candidate / "outputs" / "stage_06_feature_selection_xgboost"
+        ).is_dir():
             return candidate
-    return Path(__file__).resolve().parents[2]
+
+    cwd = Path.cwd().resolve()
+    if (cwd / FEATURES_RELATIVE_PATH).is_file():
+        return cwd
+
+    raise FileNotFoundError(
+        "Could not locate project root. Pass --project-root explicitly."
+    )
 
 
 def _resolve_features_path(root: Path) -> Path:
     candidates = [
-        root / "data" / "processed" / "features" / "features_merged.parquet",
-        root / "outputs" / "stage_06_feature_selection_xgboost" / "00_verify" / "features_merged.parquet",
+        root / FEATURES_RELATIVE_PATH,
+        root
+        / "outputs"
+        / "stage_06_feature_selection_xgboost"
+        / "00_verify"
+        / "features_merged.parquet",
         root / "outputs" / "stage_06_feature_selection_xgboost" / "features_merged.parquet",
         root / "data" / "features_merged.parquet",
     ]
@@ -77,31 +91,71 @@ def _resolve_features_path(root: Path) -> Path:
 
 def _encode_binary_target(series: pd.Series) -> np.ndarray:
     if pd.api.types.is_numeric_dtype(series):
-        return series.to_numpy(dtype=int)
+        vals = pd.to_numeric(series, errors="raise").to_numpy(dtype=int)
+        if not set(np.unique(vals)).issubset({0, 1}):
+            raise ValueError(f"Unexpected numeric target values: {np.unique(vals)}")
+        return vals
+
     normalized = series.astype(str).str.strip().str.upper()
-    return (normalized == POSITIVE_LABEL.upper()).astype(int).to_numpy()
+    mapping = {"DD": 1, "NDD": 0, "1": 1, "0": 0}
+    unknown = sorted(set(normalized.unique()) - set(mapping))
+    if unknown:
+        raise ValueError(f"Unknown target labels: {unknown}. Expected DD/NDD or 1/0.")
+    return normalized.map(mapping).astype(int).to_numpy()
 
 
 def _get_feature_columns(df: pd.DataFrame) -> list[str]:
-    cols = [c for c in df.columns if c.startswith(FEATURE_PREFIXES)]
+    cols = [
+        c
+        for c in df.columns
+        if c.startswith(FEATURE_PREFIXES) and pd.api.types.is_numeric_dtype(df[c])
+    ]
     if not cols:
         raise ValueError(
-            f"No feature columns found matching prefixes {FEATURE_PREFIXES}."
+            f"No numeric feature columns found matching prefixes {FEATURE_PREFIXES}."
+        )
+    if len(cols) != EXPECTED_FEATURE_COUNT:
+        raise ValueError(
+            f"Expected {EXPECTED_FEATURE_COUNT} numeric features with prefixes {FEATURE_PREFIXES}; "
+            f"found {len(cols)}."
         )
     return cols
 
 
-def _build_folds(df: pd.DataFrame) -> np.ndarray:
+def _validate_input_schema(df: pd.DataFrame, target_col: str, feature_cols: list[str]) -> None:
+    required_id_cols = {"segment_path", "source_file_path", "group_id", "fold", target_col}
+    missing = sorted(required_id_cols - set(df.columns))
+    if missing:
+        raise ValueError(f"Missing required columns: {missing}")
+
+    if df[list(required_id_cols)].isna().any().any():
+        raise ValueError("Required identity/target columns contain missing values.")
+
+    if df["segment_path"].astype(str).duplicated().any():
+        raise ValueError("segment_path contains duplicates.")
+
+    folds = pd.to_numeric(df["fold"], errors="raise").astype(int)
+    observed_folds = sorted(folds.unique().tolist())
+    if observed_folds != list(range(N_SPLITS)):
+        raise ValueError(f"Expected fold values 0..{N_SPLITS - 1}; found {observed_folds}.")
+
+    group_fold_counts = df.assign(_fold=folds).groupby("group_id")["_fold"].nunique()
+    if (group_fold_counts != 1).any():
+        raise ValueError("At least one group_id appears in more than one fold.")
+
+    x_clean = df[feature_cols].replace([np.inf, -np.inf], np.nan)
+    bad_count = int(x_clean.isna().sum().sum())
+    if bad_count > 0:
+        raise ValueError(f"Feature matrix contains {bad_count} NaN/Inf values.")
+
+
+def _build_folds(df: pd.DataFrame, target_col: str) -> np.ndarray:
     if "fold" in df.columns:
         folds = pd.to_numeric(df["fold"], errors="raise").to_numpy(dtype=int)
-        unique_folds = set(np.unique(folds))
-        if unique_folds == set(range(N_SPLITS)):
+        if set(np.unique(folds)) == set(range(N_SPLITS)):
             return folds
 
-    if "group_id" not in df.columns:
-        raise KeyError("Missing 'fold' and 'group_id' columns to construct CV splits.")
-
-    y = _encode_binary_target(df["y_true"]) if "y_true" in df.columns else _encode_binary_target(df["label"])
+    y = _encode_binary_target(df[target_col])
     groups = df["group_id"].astype(str).to_numpy()
     splitter = StratifiedGroupKFold(n_splits=N_SPLITS, shuffle=True, random_state=RANDOM_SEED)
     folds = np.full(len(df), -1, dtype=int)
@@ -119,74 +173,8 @@ def _compute_gain_importance(model: XGBClassifier, feature_cols: list[str]) -> n
     return gains
 
 
-def _compute_shap_mean_abs(
-    model: XGBClassifier,
-    x_val: pd.DataFrame,
-    feature_cols: list[str],
-) -> tuple[np.ndarray, str]:
-    if shap is None:
-        return np.full(len(feature_cols), np.nan, dtype=float), "unavailable_shap_not_installed"
-
-    sample = x_val
-    if len(sample) > 2000:
-        sample = sample.sample(n=2000, random_state=RANDOM_SEED)
-
-    explainer = shap.TreeExplainer(model)
-    shap_values = explainer.shap_values(sample)
-    if isinstance(shap_values, list):
-        arr = np.asarray(shap_values[-1], dtype=float)
-    else:
-        arr = np.asarray(shap_values, dtype=float)
-        if arr.ndim == 3:
-            arr = arr[:, :, -1]
-    return np.mean(np.abs(arr), axis=0), "shap_tree_explainer"
-
-
-def _compute_redundancy_metrics(
-    x_train: pd.DataFrame,
-    feature_cols: list[str],
-    corr_threshold: float = 0.90,
-) -> tuple[pd.DataFrame, dict[str, Any]]:
-    corr = x_train[feature_cols].corr(method="spearman").abs().fillna(0.0)
-    upper = corr.where(np.triu(np.ones(corr.shape), k=1).astype(bool))
-
-    max_corr = []
-    redundant_counts = []
-    high_corr_pairs: list[dict[str, Any]] = []
-
-    for i, col in enumerate(feature_cols):
-        row_vals = corr.iloc[i].drop(labels=[col], errors="ignore")
-        max_val = float(row_vals.max()) if len(row_vals) else 0.0
-        max_corr.append(max_val)
-
-        peers = row_vals[row_vals >= corr_threshold]
-        redundant_counts.append(int(len(peers)))
-
-        for peer_col, val in upper[col].dropna().items():
-            if float(val) >= corr_threshold:
-                high_corr_pairs.append(
-                    {
-                        "feature_a": col,
-                        "feature_b": peer_col,
-                        "abs_spearman_corr": round(float(val), 6),
-                    }
-                )
-
-    redundancy_df = pd.DataFrame(
-        {
-            "feature": feature_cols,
-            "max_abs_spearman_corr": max_corr,
-            "redundant_peer_count": redundant_counts,
-        }
-    )
-    summary = {
-        "corr_threshold": corr_threshold,
-        "high_corr_pair_count": len(high_corr_pairs),
-        "top_high_corr_pairs": sorted(
-            high_corr_pairs, key=lambda item: item["abs_spearman_corr"], reverse=True
-        )[:50],
-    }
-    return redundancy_df, summary
+def _rank_desc_int(series: pd.Series) -> pd.Series:
+    return series.rank(ascending=False, method="min").astype(int)
 
 
 def run_phase2_importance_person_a(
@@ -199,14 +187,19 @@ def run_phase2_importance_person_a(
     print(f"[Phase 2 - person_a] Loading features from: {features_path}", flush=True)
 
     df = pd.read_parquet(features_path)
-    target_col = "y_true" if "y_true" in df.columns else "label"
+    target_col = "label" if "label" in df.columns else "y_true"
     if target_col not in df.columns:
-        raise KeyError("Missing target column ('y_true' or 'label') in features_merged.parquet.")
+        raise KeyError("Missing target column ('label' or 'y_true') in features_merged.parquet.")
 
     feature_cols = _get_feature_columns(df)
-    folds = _build_folds(df)
+    _validate_input_schema(df, target_col=target_col, feature_cols=feature_cols)
+
+    folds = _build_folds(df, target_col=target_col)
     y_all = _encode_binary_target(df[target_col])
-    print(f"[Phase 2 - person_a] Rows={len(df)} | Features={len(feature_cols)} | Folds={N_SPLITS}", flush=True)
+    print(
+        f"[Phase 2 - person_a] Rows={len(df)} | Features={len(feature_cols)} | Folds={N_SPLITS}",
+        flush=True,
+    )
 
     out_dir = (
         root
@@ -219,36 +212,33 @@ def run_phase2_importance_person_a(
         out_dir.mkdir(parents=True, exist_ok=True)
 
     fold_tables: dict[int, pd.DataFrame] = {}
-    redundancy_summary_by_fold: dict[str, Any] = {}
-    shap_method_used = "unknown"
 
     for fold_k in range(N_SPLITS):
         t_fold = time.perf_counter()
         val_mask = folds == fold_k
         train_mask = ~val_mask
 
-        # Strict fold isolation: outer validation fold is never used for fitting or selection.
-        if "group_id" in df.columns:
-            train_groups = set(df.loc[train_mask, "group_id"].astype(str))
-            val_groups = set(df.loc[val_mask, "group_id"].astype(str))
-            overlap = train_groups & val_groups
-            if overlap:
-                raise ValueError(
-                    f"Group leakage detected in fold {fold_k}: {sorted(overlap)[:5]}"
-                )
+        # Strict fold isolation: outer validation fold is only used for permutation scoring.
+        train_groups = set(df.loc[train_mask, "group_id"].astype(str))
+        val_groups = set(df.loc[val_mask, "group_id"].astype(str))
+        overlap = train_groups & val_groups
+        if overlap:
+            raise ValueError(f"Group leakage detected in fold {fold_k}: {sorted(overlap)[:5]}")
 
-        x_train = df.loc[train_mask, feature_cols].apply(pd.to_numeric, errors="coerce").fillna(0.0)
+        x_train = df.loc[train_mask, feature_cols].astype(np.float32)
         y_train = y_all[train_mask]
-        x_val = df.loc[val_mask, feature_cols].apply(pd.to_numeric, errors="coerce").fillna(0.0)
+        x_val = df.loc[val_mask, feature_cols].astype(np.float32)
         y_val = y_all[val_mask]
+
+        if len(np.unique(y_train)) != 2:
+            raise ValueError(f"Fold {fold_k}: training partition must contain both classes.")
 
         print(f"[Fold {fold_k + 1}/{N_SPLITS}] Training XGBoost...", flush=True)
         model = XGBClassifier(**XGBOOST_BASE_PARAMS)
         model.fit(x_train, y_train)
 
-        print(f"[Fold {fold_k + 1}/{N_SPLITS}] Computing Gain & SHAP...", flush=True)
+        print(f"[Fold {fold_k + 1}/{N_SPLITS}] Computing Gain Importance...", flush=True)
         gain_scores = _compute_gain_importance(model, feature_cols)
-        shap_scores, shap_method_used = _compute_shap_mean_abs(model, x_val, feature_cols)
 
         print(f"[Fold {fold_k + 1}/{N_SPLITS}] Computing Permutation Importance...", flush=True)
         perm = permutation_importance(
@@ -263,28 +253,21 @@ def run_phase2_importance_person_a(
         perm_mean = np.asarray(perm.importances_mean, dtype=float)
         perm_std = np.asarray(perm.importances_std, dtype=float)
 
-        print(f"[Fold {fold_k + 1}/{N_SPLITS}] Computing Redundancy & saving...", flush=True)
-        redundancy_df, red_summary = _compute_redundancy_metrics(x_train, feature_cols)
-        redundancy_summary_by_fold[f"fold_{fold_k}"] = red_summary
-
         fold_df = pd.DataFrame(
             {
-                "fold": fold_k,
-                "owner": "person_a",
-                "model_name": "xgboost",
+                "fold": int(fold_k),
+                "model_name": MODEL_NAME,
                 "feature": feature_cols,
-                "feature_prefix": [col.split("_", 1)[0] + "_" for col in feature_cols],
                 "gain_importance": gain_scores,
-                "shap_mean_abs": shap_scores,
-                "perm_importance_mean": perm_mean,
-                "perm_importance_std": perm_std,
+                "permutation_importance_mean": perm_mean,
+                "permutation_importance_std": perm_std,
+                "train_sample_count": int(train_mask.sum()),
+                "val_sample_count": int(val_mask.sum()),
             }
         )
-        fold_df["gain_rank"] = fold_df["gain_importance"].rank(ascending=False, method="min").astype(int)
-        fold_df["shap_rank"] = fold_df["shap_mean_abs"].rank(ascending=False, method="min").astype(int, errors="ignore")
-        fold_df["perm_rank"] = fold_df["perm_importance_mean"].rank(ascending=False, method="min").astype(int)
+        fold_df["gain_rank"] = _rank_desc_int(fold_df["gain_importance"])
+        fold_df["permutation_rank"] = _rank_desc_int(fold_df["permutation_importance_mean"])
 
-        fold_df = fold_df.merge(redundancy_df, on="feature", how="left")
         fold_tables[fold_k] = fold_df
 
         if save_outputs:
@@ -295,37 +278,54 @@ def run_phase2_importance_person_a(
         elapsed_total = time.perf_counter() - t_start
         print(
             f"[Fold {fold_k + 1}/{N_SPLITS}] Done in {elapsed_fold:.1f}s "
-            f"(elapsed: {elapsed_total:.1f}s, shap={shap_method_used})",
+            f"(elapsed: {elapsed_total:.1f}s)",
             flush=True,
         )
 
     if save_outputs:
+        try:
+            rel_features = str(features_path.relative_to(root))
+        except ValueError:
+            rel_features = str(features_path)
+
         manifest: dict[str, Any] = {
             "phase": "phase_2_importance",
             "owner": "person_a",
+            "role_scope": ["xgboost_gain_importance", "permutation_importance"],
             "function": "run_phase2_importance_person_a",
             "n_splits": N_SPLITS,
             "random_seed": RANDOM_SEED,
             "positive_label": POSITIVE_LABEL,
             "decision_threshold": DECISION_THRESHOLD,
             "feature_prefixes": list(FEATURE_PREFIXES),
+            "expected_feature_count": EXPECTED_FEATURE_COUNT,
             "schema_keys_reference": list(REQUIRED_SCHEMA_KEYS),
             "n_features": len(feature_cols),
-            "shap_method": shap_method_used,
+            "permutation_scoring": "f1_macro",
+            "permutation_n_repeats": 5,
             "xgboost_base_params": XGBOOST_BASE_PARAMS,
-            "source_features_file": str(features_path.relative_to(root)),
-            "redundancy_by_fold": redundancy_summary_by_fold,
+            "source_features_file": rel_features,
         }
-        (out_dir / "phase2_person_a_manifest.json").write_text(
-            json.dumps(manifest, indent=4), encoding="utf-8"
-        )
-        print(f"[Phase 2 - person_a] Manifest saved to: {out_dir / 'phase2_person_a_manifest.json'}", flush=True)
+        manifest_path = out_dir / "phase2_person_a_manifest.json"
+        manifest_path.write_text(json.dumps(manifest, indent=4), encoding="utf-8")
+        print(f"[Phase 2 - person_a] Manifest saved to: {manifest_path}", flush=True)
 
     return fold_tables
 
 
 def main() -> None:
-    tables = run_phase2_importance_person_a(save_outputs=True)
+    parser = argparse.ArgumentParser(
+        description="Stage 6 Phase 2 - Person A: Gain and Permutation importance."
+    )
+    parser.add_argument(
+        "--project-root",
+        type=str,
+        default=None,
+        help="Optional project root containing data/processed/features/features_merged.parquet.",
+    )
+    args = parser.parse_args()
+
+    tables = run_phase2_importance_person_a(project_root=args.project_root, save_outputs=True)
     for fold_k, df in sorted(tables.items()):
         top_feat = df.sort_values("gain_importance", ascending=False).iloc[0]["feature"]
         print(f"Fold {fold_k}: {len(df)} features | top gain={top_feat}")
