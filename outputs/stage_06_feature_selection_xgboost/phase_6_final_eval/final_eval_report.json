@@ -1,0 +1,27 @@
+{
+    "status": "ok",
+    "model_name": "xgboost_phase6_final",
+    "expected_feature_set": "consensus",
+    "expected_k": 80,
+    "phase5_merge_status": "ok",
+    "oof_rows": 64397,
+    "error_rows": 2954,
+    "threshold": 0.5,
+    "overall_oof_metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.9541282979020762,
+        "balanced_accuracy": 0.9459364831249196,
+        "macro_f1": 0.9473264743513721,
+        "dd_precision": 0.9635468878155472,
+        "dd_recall": 0.9689776840947624,
+        "tn": 19151,
+        "fp": 1600,
+        "fn": 1354,
+        "tp": 42292,
+        "roc_auc": 0.9876475186027377,
+        "pr_auc": 0.9941107443530333
+    },
+    "oof_predictions_path": "D:\\Digital-Drug-Detection\\Digital-Drug-Detection\\outputs\\stage_06_feature_selection_xgboost\\phase_6_final_eval\\oof_predictions.parquet",
+    "final_comparison_summary_path": "D:\\Digital-Drug-Detection\\Digital-Drug-Detection\\outputs\\stage_06_feature_selection_xgboost\\phase_6_final_eval\\final_comparison_summary.csv",
+    "elapsed_seconds": 46.5
+}
