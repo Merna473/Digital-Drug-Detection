@@ -1,0 +1,21 @@
+{
+    "status": "ok",
+    "folds_merged": [
+        0,
+        1,
+        2,
+        3,
+        4
+    ],
+    "feature_sets_seen": [
+        "consensus"
+    ],
+    "requested_ks_seen": [
+        80
+    ],
+    "mean_acc_05": 0.9547,
+    "std_acc_05": 0.0195,
+    "mean_macro_f1_05": 0.9483,
+    "mean_roc_auc": 0.9886,
+    "mean_pr_auc": 0.9941
+}
