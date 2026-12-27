@@ -1,0 +1,4 @@
+fold,config_source,feature_set,requested_k,actual_k,inner_cv_f1,acc_05,f1_05,fp_05,fn_05,tuned_thr,acc_tuned,f1_tuned,roc_auc,pr_auc
+0,phase4_merge_report.json,consensus,80,80,0.9513,0.9233,0.9173,759,287,0.465,0.923,0.9169,0.9739,0.9837
+1,phase4_merge_report.json,consensus,80,80,0.9289,0.9685,0.9643,224,147,0.4,0.968,0.9636,0.9939,0.9969
+2,phase4_merge_report.json,consensus,80,80,0.935,0.9733,0.9683,147,197,0.475,0.9735,0.9685,0.996,0.9983
