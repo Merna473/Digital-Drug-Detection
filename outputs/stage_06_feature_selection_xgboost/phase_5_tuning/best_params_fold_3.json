@@ -1,0 +1,59 @@
+{
+    "owner": "person_b",
+    "fold": 3,
+    "config_source": "phase4_merge_report.json",
+    "feature_set": "consensus",
+    "requested_k": 80,
+    "actual_k": 80,
+    "random_seed": 42,
+    "positive_label": "DD",
+    "decision_threshold_official": 0.5,
+    "inner_cv_splits": 3,
+    "n_iter": 40,
+    "inner_cv_best_macro_f1": 0.9409819191010896,
+    "best_params": {
+        "subsample": 0.75,
+        "scale_pos_weight": 1.2,
+        "reg_lambda": 1.0,
+        "reg_alpha": 0.1,
+        "n_estimators": 1100,
+        "min_child_weight": 7,
+        "max_depth": 6,
+        "learning_rate": 0.08,
+        "gamma": 0.2,
+        "colsample_bytree": 0.85
+    },
+    "metrics_at_05": {
+        "threshold": 0.5,
+        "accuracy": 0.9545606136401534,
+        "balanced_accuracy": 0.9464561043267824,
+        "macro_f1": 0.9478767119852336,
+        "dd_precision": 0.9637610186092067,
+        "dd_recall": 0.9693387513852973,
+        "tn": 3577,
+        "fp": 296,
+        "fn": 249,
+        "tp": 7872,
+        "roc_auc": 0.9888552255704635,
+        "pr_auc": 0.9950582233089591
+    },
+    "threshold_tuning": {
+        "metric": "macro_f1",
+        "tuned_threshold_from_oof": 0.485,
+        "metrics_at_tuned_threshold": {
+            "threshold": 0.485,
+            "accuracy": 0.9544772386193097,
+            "balanced_accuracy": 0.9459218247324477,
+            "macro_f1": 0.9477344628336863,
+            "dd_precision": 0.9629629629629629,
+            "dd_recall": 0.9700775766531216,
+            "tn": 3570,
+            "fp": 303,
+            "fn": 243,
+            "tp": 7878,
+            "roc_auc": 0.9888552255704635,
+            "pr_auc": 0.9950582233089591
+        }
+    },
+    "error_count_at_05": 545
+}
